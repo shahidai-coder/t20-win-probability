@@ -27,7 +27,7 @@ def render():
     test_year, val_year = meta["split"]["test_year"], meta["split"]["val_year"]
 
     ui.page_head("Watch a chase", "Pick a PSL match and step through the chase. The number is the model's chance "
-                 "that the chasing team wins, worked out before every ball from the score, the overs left and the "
+                 "that the chasing side wins, worked out before every ball from the score, the balls left and the "
                  "wickets in hand.")
 
     a, b = st.columns([1, 3], gap="small")
@@ -45,58 +45,72 @@ def render():
     p = list(mb.p) + [float(m.chaser_won)]
     delta = pd.Series([p[i + 1] - p[i] for i in range(len(mb))])
 
-    seen = ("This season was held back to test the model, so it never saw this match."
-            if year == test_year else
-            "This season was used to choose the model's settings, not to train it." if year == val_year else
-            "The model was trained on this season.")
-    ui.block(f'<div class="fixture"><span class="teams"><span class="chaser">{html.escape(m.chaser)}</span> '
-             f'<span class="vs">chasing {m.target} against</span> {html.escape(m.defender)}</span></div>'
-             f'<div class="fixture-meta">{m.date:%A %d %B %Y} · {html.escape(m.venue)} · '
-             f'{html.escape(m.winner)} won by {html.escape(m.margin)} · <span class="unseen">{seen}</span></div>')
+    seen = ("Held back to test the model: it never saw this match" if year == test_year else
+            "From the season used to tune the model, not to train it" if year == val_year else
+            "From a season the model was trained on")
 
     options = list(range(len(mb) + 1))
     key = f"ball_{mid}"
     if key not in st.session_state:
         st.session_state[key] = int(delta.abs().idxmax())
+    sel = st.session_state[key]
+    pc = p[sel]
+    chaser, defender = core.short_team(m.chaser), core.short_team(m.defender)
+
+    if sel < len(mb):
+        r = mb.iloc[sel]
+        stamp = ui.ov(r.over_ball, on=True)
+        cells = (f'<div class="cell"><div class="l">Need</div><div class="v">{r.runs_needed}</div><div class="s">runs</div></div>'
+                 f'<div class="cell"><div class="l">Balls left</div><div class="v">{r.balls_left}</div><div class="s">rate {r.rrr:.2f}</div></div>'
+                 f'<div class="cell"><div class="l">Wickets left</div><div class="v">{10 - r.wickets}</div><div class="s">{r.score}/{r.wickets}</div></div>')
+        says = (f'<div class="says">On this ball: <b>{_what(r)}</b>. The chance goes from {ui.pct(pc)}% to '
+                f'{ui.pct(p[sel + 1])}%.</div>')
+    else:
+        stamp = '<span class="ov on">Result</span>'
+        cells = (f'<div class="cell"><div class="l">Final</div><div class="v">{m.final_score}</div><div class="s">for {m.final_wickets}</div></div>'
+                 f'<div class="cell"><div class="l">Target</div><div class="v">{m.target}</div><div class="s">to win</div></div>'
+                 f'<div class="cell"><div class="l">Balls used</div><div class="v">{m.balls_used}</div><div class="s">of 120</div></div>')
+        says = f'<div class="says"><b>{html.escape(m.winner)}</b> won by {html.escape(m.margin)}.</div>'
+
+    ui.block(
+        f'<div class="board">'
+        f'<div><div class="side">Chasing {m.target}</div><div class="chaser">{html.escape(m.chaser)}</div>'
+        f'<div class="defender">against <b>{html.escape(m.defender)}</b></div>'
+        f'<div class="meta">{m.date:%a %d %b %Y} · {html.escape(m.venue.split(",")[0])}<br>'
+        f'{html.escape(m.winner)} won by {html.escape(m.margin)}<br><span class="unseen">{seen}</span></div></div>'
+        f'<div><div class="top"><span class="who">Chance {html.escape(chaser)} win</span>{stamp}</div>'
+        f'<div class="big"><span class="n">{ui.pct(pc)}</span><small>%</small></div>'
+        f'<div class="split"><i style="width:{pc * 100:.1f}%"></i></div>'
+        f'<div class="split-l"><span>{html.escape(chaser)} <b>{ui.pct(pc)}%</b></span>'
+        f'<span>{html.escape(defender)} <b>{ui.pct(1 - pc)}%</b></span></div></div>'
+        f'<div><div class="cells">{cells}</div>{says}</div>'
+        f'</div>')
+
     fmt = lambda i: "Result" if i == len(mb) else mb.over_ball[i]
-    sel = st.select_slider("Before ball", options, key=key, format_func=fmt)
+    st.select_slider("Move through the chase, ball by ball", options, key=key, format_func=fmt)
 
-    left, right = st.columns([1.7, 1], gap="medium")
-    with left, st.container(key="worm"):
-        st.plotly_chart(charts.worm(mb, sel, int(m.chaser_won)), width="stretch", config=charts.NOBAR, theme=None)
-    with right:
-        pc = p[sel]
-        if sel < len(mb):
-            r = mb.iloc[sel]
-            stamp = ui.ov(r.over_ball, on=True)
-            state = (f'<div><div class="l">Score</div><div class="v">{r.score}/{r.wickets}</div></div>'
-                     f'<div><div class="l">Need</div><div class="v">{r.runs_needed} <small>from {r.balls_left}</small></div></div>'
-                     f'<div><div class="l">Rate needed</div><div class="v">{r.rrr:.2f}</div></div>')
-            after = p[sel + 1]
-            says = (f'<div class="says">On this ball: <b>{_what(r)}</b>. The chance goes from '
-                    f'{ui.pct(pc)}% to {ui.pct(after)}%.</div>')
-        else:
-            stamp = '<span class="ov on">Result</span>'
-            state = (f'<div><div class="l">Final</div><div class="v">{m.final_score}/{m.final_wickets}</div></div>'
-                     f'<div><div class="l">Target</div><div class="v">{m.target}</div></div>'
-                     f'<div><div class="l">Balls used</div><div class="v">{m.balls_used}</div></div>')
-            says = f'<div class="says"><b>{html.escape(m.winner)}</b> won by {html.escape(m.margin)}.</div>'
-        ui.block(
-            f'<div class="readout"><div class="top"><span class="who">Chance {html.escape(core.short_team(m.chaser))} win</span>{stamp}</div>'
-            f'<div class="n">{ui.pct(pc)}<small>%</small></div>'
-            f'<div class="split"><i style="width:{pc * 100:.1f}%"></i></div>'
-            f'<div class="split-l"><span>{html.escape(core.short_team(m.chaser))} <b>{ui.pct(pc)}%</b></span>'
-            f'<span>{html.escape(core.short_team(m.defender))} <b>{ui.pct(1 - pc)}%</b></span></div>'
-            f'<div class="state">{state}</div>{says}</div>')
+    with st.container(key="worm"):
+        st.plotly_chart(charts.worm(mb, sel, int(m.chaser_won), chaser, defender), width="stretch",
+                        config=charts.NOBAR, theme=None)
+    ui.block(f'<div class="legend"><span><i style="background:var(--accent)"></i>{html.escape(chaser)} ahead</span>'
+             f'<span><i style="background:var(--slate)"></i>{html.escape(defender)} ahead</span>'
+             '<span><i class="dot" style="background:var(--ball)"></i>wicket</span></div>')
 
-    ui.section("The balls that moved it most", "The five deliveries that changed the chasing team's chance the most")
+    ui.section("Runs in each over", "The Manhattan of the chase. The over you are on is in gold, red dots are wickets")
+    sel_over = int(mb.over_ball[sel].split(".")[0]) if sel < len(mb) else None
+    with st.container(key="manhattan"):
+        st.plotly_chart(charts.manhattan(mb, sel_over), width="stretch", config=charts.NOBAR, theme=None)
+
+    ui.section("The balls that moved it most", "The five deliveries that swung the chase the most")
     top = delta.abs().sort_values(ascending=False).head(5).index
     biggest = max(delta.abs().max(), 1e-6)
     rows = "".join(
         f'<div class="sw">{ui.ov(mb.over_ball[i])}<div><div class="what">{_what(mb.iloc[i])}</div>'
         f'<div class="who">{mb.score[i]}/{mb.wickets[i]}, needing {mb.runs_needed[i]} from {mb.balls_left[i]}</div></div>'
-        f'<div class="bar"><i class="{"up" if delta[i] > 0 else ""}" style="width:{abs(delta[i]) / biggest * 100:.0f}%"></i></div>'
+        f'<div class="bar"><i class="{"up" if delta[i] > 0 else "wk" if mb.wicket[i] else ""}" '
+        f'style="width:{abs(delta[i]) / biggest * 100:.0f}%"></i></div>'
         f'<span class="d">{"+" if delta[i] > 0 else "−"}{abs(delta[i]) * 100:.0f} pts</span></div>'
         for i in sorted(top, key=lambda i: -abs(delta[i])))
     ui.block(f'<div class="swings">{rows}</div>')
-    st.caption("Points are percentage points of the chasing team's chance. Gold bars helped the chase, grey bars hurt it.")
+    st.caption("Points are percentage points of the chasing side's chance. Gold helped the chase, slate hurt it, "
+               "red was a wicket.")

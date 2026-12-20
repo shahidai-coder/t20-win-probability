@@ -1,13 +1,14 @@
-"""Plotly charts. One accent per chart (the chasing team), everything else in neutral greys."""
+"""Plotly charts. Floodlight gold is the chasing side, slate the defending side, ball red only marks wickets."""
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
-INK, INK_SOFT, MUTED, RULE, GRID = "#ECEDEF", "#A6A9B0", "#868A92", "#33363B", "#222428"
-SURFACE, ACCENT, ACCENT_FILL, NEUTRAL, NEUTRAL_SOFT = "#16171A", "#E8B23A", "rgba(232,178,58,.10)", "#6B6F77", "#3A3D42"
-FONT, MONO = "Public Sans, system-ui, sans-serif", "IBM Plex Mono, ui-monospace, monospace"
+INK, INK_SOFT, MUTED, RULE, GRID = "#EEF0F5", "#A3A9B8", "#7E8699", "#2A3244", "#1A2030"
+SURFACE, ACCENT, ACCENT_FILL = "#11151F", "#F2C14E", "rgba(242,193,78,.24)"
+NEUTRAL, NEUTRAL_SOFT, SLATE_FILL, BALL = "#5E6B85", "#2E3850", "rgba(94,107,133,.28)", "#E0533D"
+FONT, MONO = "Space Grotesk, system-ui, sans-serif", "JetBrains Mono, ui-monospace, monospace"
 NOBAR = {"displayModeBar": False}
 
 
@@ -24,33 +25,58 @@ def _base(fig: go.Figure, height: int, title: str = "", top: int = 24) -> go.Fig
     return fig
 
 
-def worm(b: pd.DataFrame, selected: int, chaser_won: int) -> go.Figure:
-    """The chasing team's chance before every ball, ending at the result."""
+def worm(b: pd.DataFrame, selected: int, chaser_won: int, chaser: str, defender: str) -> go.Figure:
+    """Tug of war: gold above 50% while the chasing side leads, slate below while the defending side does."""
     x = list(b.ball_idx) + [len(b)]
-    y = list(b.p * 100) + [100.0 * chaser_won]
+    y = np.array(list(b.p * 100) + [100.0 * chaser_won])
     hover = [f"{o}  {s}/{w}, need {n} from {bl}" for o, s, w, n, bl in
              zip(b.over_ball, b.score, b.wickets, b.runs_needed, b.balls_left)] + ["result"]
     fig = go.Figure()
-    fig.add_hline(y=50, line=dict(color=RULE, width=1, dash="dot"))
+    for part, fill in [(np.maximum(y, 50), ACCENT_FILL), (np.minimum(y, 50), SLATE_FILL)]:
+        fig.add_scatter(x=x, y=[50] * len(x), mode="lines", line=dict(width=0), hoverinfo="skip")
+        fig.add_scatter(x=x, y=part, mode="lines", line=dict(width=0, shape="spline", smoothing=0.3),
+                        fill="tonexty", fillcolor=fill, hoverinfo="skip")
+    fig.add_hline(y=50, line=dict(color=RULE, width=1))
     fig.add_scatter(x=x, y=y, mode="lines", line=dict(color=ACCENT, width=2.5, shape="spline", smoothing=0.3),
-                    fill="tozeroy", fillcolor=ACCENT_FILL, customdata=hover,
-                    hovertemplate="%{customdata}<br><b>%{y:.0f}%</b><extra></extra>")
+                    customdata=hover, hovertemplate="%{customdata}<br><b>%{y:.0f}%</b> chasing side<extra></extra>")
     wk = b[b.wicket == 1]
     if len(wk):
-        wy = [y[i + 1] for i in wk.ball_idx]
-        fig.add_scatter(x=wk.ball_idx + 1, y=wy, mode="markers",
-                        marker=dict(size=8, color=SURFACE, line=dict(color=INK_SOFT, width=1.5)),
+        fig.add_scatter(x=wk.ball_idx + 1, y=[y[i + 1] for i in wk.ball_idx], mode="markers",
+                        marker=dict(size=9, color=BALL, line=dict(color=SURFACE, width=2)),
                         customdata=[f"{o}  wicket: {p}" for o, p in zip(wk.over_ball, wk.player_out)],
                         hovertemplate="%{customdata}<br>%{y:.0f}% after it<extra></extra>")
-    fig.add_vline(x=selected, line=dict(color=INK_SOFT, width=1))
+    fig.add_vline(x=selected, line=dict(color=INK_SOFT, width=1, dash="dot"))
     fig.add_scatter(x=[selected], y=[y[selected]], mode="markers", hoverinfo="skip",
-                    marker=dict(size=12, color=ACCENT, line=dict(color=SURFACE, width=3)))
+                    marker=dict(size=13, color=ACCENT, line=dict(color=SURFACE, width=3)))
+    for yy, text, color, anchor in [(97, f"{chaser} ahead", ACCENT, "top"), (3, f"{defender} ahead", INK_SOFT, "bottom")]:
+        fig.add_annotation(x=0, xref="paper", y=yy, text=text, showarrow=False, xanchor="left", yanchor=anchor,
+                           xshift=8, font=dict(size=12, color=color))
     over_start = b.groupby(b.over_ball.str.split(".").str[0].astype(int)).ball_idx.min()
-    ticks = [(int(over_start[o]), str(o)) for o in [0, 5, 10, 15] if o in over_start.index]
-    fig.update_xaxes(tickvals=[t for t, _ in ticks], ticktext=[f"over {l}" for _, l in ticks],
+    ticks = [(int(over_start[o]), str(o)) for o in range(0, 20, 2) if o in over_start.index]
+    fig.update_xaxes(tickvals=[t for t, _ in ticks], ticktext=[l for _, l in ticks], title="over",
                      range=[-1, len(b) + 1], showgrid=False)
-    fig.update_yaxes(range=[0, 100], tickvals=[0, 25, 50, 75, 100], ticksuffix="%")
-    return _base(fig, 420, top=20)
+    fig.update_yaxes(range=[0, 100], tickvals=[0, 25, 50, 75, 100], ticksuffix="%", showgrid=False)
+    return _base(fig, 400, top=16)
+
+
+def manhattan(b: pd.DataFrame, selected_over: int | None) -> go.Figure:
+    """Cricket's own chart: runs in each over of the chase, with wickets as red dots on top."""
+    ov = b.over_ball.str.split(".").str[0].astype(int)
+    per = b.groupby(ov).agg(runs=("ball_runs", "sum"), wkts=("wicket", "sum")).reindex(range(ov.max() + 1), fill_value=0)
+    colors = [ACCENT if o == selected_over else NEUTRAL for o in per.index]
+    fig = go.Figure(go.Bar(x=per.index + 1, y=per.runs, marker_color=colors, width=0.7,
+                           hovertemplate="over %{x}: <b>%{y}</b> runs<extra></extra>"))
+    wx, wy = [], []
+    for o, r in per.iterrows():
+        for k in range(int(r.wkts)):
+            wx.append(o + 1)
+            wy.append(r.runs + 2.2 + k * 2.6)
+    if wx:
+        fig.add_scatter(x=wx, y=wy, mode="markers", marker=dict(size=8, color=BALL, line=dict(color=SURFACE, width=1.5)),
+                        hovertemplate="wicket in over %{x}<extra></extra>")
+    fig.update_xaxes(title="over", dtick=1, range=[0.4, 20.6], showgrid=False)
+    fig.update_yaxes(title="runs", rangemode="tozero")
+    return _base(fig, 220, top=12)
 
 
 def scenario(curves: dict[int, tuple[np.ndarray, np.ndarray]], current_wl: int, current_rn: int, current_p: float):
@@ -58,7 +84,7 @@ def scenario(curves: dict[int, tuple[np.ndarray, np.ndarray]], current_wl: int, 
     fig = go.Figure()
     for wl, (rn, p) in sorted(curves.items()):
         on = wl == current_wl
-        fig.add_scatter(x=rn, y=p * 100, mode="lines", line=dict(color=ACCENT if on else NEUTRAL_SOFT, width=2.5 if on else 1.5),
+        fig.add_scatter(x=rn, y=p * 100, mode="lines", line=dict(color=ACCENT if on else NEUTRAL, width=2.5 if on else 1.2),
                         hovertemplate=f"{wl} wickets left, need %{{x}}<br><b>%{{y:.0f}}%</b><extra></extra>")
         k = int(np.argmin(np.abs(p - 0.5)))
         if (on or wl in (min(curves), max(curves))) and 0.15 < p[k] < 0.85:
@@ -92,7 +118,7 @@ def trials(t: pd.DataFrame) -> go.Figure:
     best = done.sort_values("number").value.cummin()
     fig.add_scatter(x=done.sort_values("number").number, y=best, mode="lines", line=dict(color=ACCENT, width=2, shape="hv"),
                     hovertemplate="best so far %{y:.4f}<extra></extra>")
-    fig.add_scatter(x=done.number, y=done.value, mode="markers", marker=dict(size=7, color=NEUTRAL),
+    fig.add_scatter(x=done.number, y=done.value, mode="markers", marker=dict(size=7, color=NEUTRAL, line=dict(color=SURFACE, width=1)),
                     hovertemplate="trial %{x}<br>validation log loss %{y:.4f}<extra></extra>")
     lo = float(done.value.min())
     hi = float(min(done.value.quantile(0.9), done.value.max()))

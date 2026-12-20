@@ -1,0 +1,20 @@
+[theme]
+base = "dark"
+primaryColor = "#F2C14E"
+backgroundColor = "#0B0E15"
+secondaryBackgroundColor = "#182030"
+textColor = "#EEF0F5"
+font = "sans-serif"
+baseRadius = "0.5rem"
+borderColor = "#2A3244"
+showWidgetBorder = true
+
+[client]
+toolbarMode = "minimal"
+
+[server]
+headless = true
+enableStaticServing = true   # serves app/static/ (fonts, logo) at /app/static/
+
+[browser]
+gatherUsageStats = false

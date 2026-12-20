@@ -124,4 +124,4 @@ mlflow.db          MLflow tracking and registry store
 tests/             pytest
 ```
 
-Interface designed with the [unslop](https://github.com/heydamir/unslop) rules by Damir Sokolovsky (CC BY 4.0). Typefaces: Public Sans and IBM Plex Mono (SIL OFL).
+Interface designed with the [unslop](https://github.com/heydamir/unslop) rules by Damir Sokolovsky (CC BY 4.0). Typefaces: Space Grotesk and JetBrains Mono (SIL OFL).

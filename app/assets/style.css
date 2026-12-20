@@ -1,24 +1,26 @@
 /* T20 Win Probability
-   Direction: tense, exact, floodlit. A night chase under the lights, read off a scoreboard.
-   Graphite neutrals, one floodlight-amber accent for the chasing team, over.ball stamps in mono as the signature.
+   Direction: tense, floodlit, scoreboard-sharp. A night chase under stadium lights, read off the big screen.
+   Night-sky navy surfaces, floodlight gold for the chasing side, cricket-ball red only for wickets, slate for the
+   defending side. Space Grotesk for text, JetBrains Mono for scoreboard figures. over.ball stamps as the signature.
    Spacing on a 4px grid. Fonts self-hosted from app/static/fonts (SIL OFL).
-   Designed with the unslop rules by Damir Sokolovsky (@heydamir), CC BY 4.0. */
-@font-face { font-family: "Public Sans"; font-weight: 400; font-display: swap; src: url("/app/static/fonts/public-sans-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Public Sans"; font-weight: 500; font-display: swap; src: url("/app/static/fonts/public-sans-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "Public Sans"; font-weight: 600; font-display: swap; src: url("/app/static/fonts/public-sans-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-display: swap; src: url("/app/static/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-display: swap; src: url("/app/static/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+   Designed with unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. */
+@font-face { font-family: "Space Grotesk"; font-weight: 400; font-display: swap; src: url("/app/static/fonts/space-grotesk-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 500; font-display: swap; src: url("/app/static/fonts/space-grotesk-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 600; font-display: swap; src: url("/app/static/fonts/space-grotesk-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap; src: url("/app/static/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 500; font-display: swap; src: url("/app/static/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2"); }
 
 :root {
-  --paper: #111214; --card: #16171A; --tint: #1E1F23; --raised: #25272B;
-  --line: rgba(236,237,239,.08); --line-2: rgba(236,237,239,.16);
-  --ink: #ECEDEF; --ink-soft: #A6A9B0; --muted: #868A92;
-  --accent: #E8B23A; --accent-ink: #F0C35E; --accent-tint: rgba(232,178,58,.12); --on-accent: #1A1406;
-  --neg: #E5484D;
-  --body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --paper: #0B0E15; --card: #11151F; --tint: #182030; --raised: #1F2738;
+  --line: rgba(238,240,245,.08); --line-2: rgba(238,240,245,.16);
+  --ink: #EEF0F5; --ink-soft: #A3A9B8; --muted: #7E8699;
+  --accent: #F2C14E; --accent-ink: #F5CD6A; --accent-tint: rgba(242,193,78,.12); --on-accent: #1B1404;
+  --ball: #E0533D; --slate: #5E6B85; --slate-tint: rgba(94,107,133,.22);
+  --neg: #E0533D;
+  --body: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1); --fast: 150ms;
-  --r-tag: 6px; --r-ctl: 8px; --r-card: 14px; --r-panel: 20px;
+  --r-tag: 4px; --r-ctl: 8px; --r-card: 12px; --r-panel: 16px;
   color-scheme: dark;
 }
 
@@ -39,9 +41,9 @@ footer, #MainMenu { visibility: hidden; }
 ::selection { background: var(--accent-tint); }
 
 /* signature: an over.ball stamp, like a scoreboard */
-.ov { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: var(--r-tag);
-  font-family: var(--mono); font-size: 12px; font-weight: 500; line-height: 20px; color: var(--ink);
-  background: var(--tint); border: 1px solid var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ov { display: inline-flex; align-items: center; height: 22px; padding: 0 6px; border-radius: var(--r-tag);
+  font-family: var(--mono); font-size: 12px; font-weight: 500; line-height: 22px; color: var(--accent-ink);
+  background: #070910; border: 1px solid var(--line-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ov.on { color: var(--on-accent); background: var(--accent); border-color: transparent; }
 
 /* ---------- top bar */
@@ -78,10 +80,11 @@ footer, #MainMenu { visibility: hidden; }
 .readout .u { font-size: 14px; color: var(--ink-soft); }
 .split { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 24px 0 8px; background: var(--raised); }
 .split i { display: block; height: 100%; background: var(--accent); transition: width 300ms var(--ease); }
+.split { background: var(--slate); }
 .split-l { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
 .split-l b { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
 .state { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
-.state div { background: var(--tint); border-radius: var(--r-tag); padding: 12px; }
+.state > div { background: var(--tint); border-radius: var(--r-tag); padding: 12px; }
 .state .l { font-size: 13px; color: var(--muted); }
 .state .v { font-weight: 500; font-size: 20px; color: var(--ink); margin-top: 4px; font-variant-numeric: tabular-nums; }
 .state .v small { font-size: 13px; color: var(--muted); font-weight: 400; }
@@ -96,7 +99,8 @@ footer, #MainMenu { visibility: hidden; }
 .sw .what { font-size: 14px; color: var(--ink); }
 .sw .who { font-size: 13px; color: var(--muted); margin-top: 2px; }
 .sw .bar { height: 6px; border-radius: 3px; background: var(--tint); overflow: hidden; }
-.sw .bar i { display: block; height: 100%; border-radius: 3px; background: #5B5F66; }
+.sw .bar i { display: block; height: 100%; border-radius: 3px; background: var(--slate); }
+.sw .bar i.wk { background: var(--ball); }
 .sw .bar i.up { background: var(--accent); }
 .sw .d { font-family: var(--mono); font-size: 13px; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) { .sw { grid-template-columns: 56px 1fr 56px; } .sw .bar { display: none; } }
@@ -129,7 +133,7 @@ footer, #MainMenu { visibility: hidden; }
 .rank { display: grid; grid-template-columns: 140px 1fr 48px; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink); }
 .rank:first-child { border-top: 0; }
 .rank .bar { height: 6px; border-radius: 3px; background: var(--tint); overflow: hidden; }
-.rank .bar i { display: block; height: 100%; background: #5B5F66; border-radius: 3px; }
+.rank .bar i { display: block; height: 100%; background: var(--slate); border-radius: 3px; }
 .rank:first-child .bar i { background: var(--accent); }
 .rank .v { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: right; }
 .flow { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0; margin: 0;
@@ -174,3 +178,42 @@ footer, #MainMenu { visibility: hidden; }
 .feat code { justify-self: start; align-self: start; background: transparent !important; padding: 0 !important; line-height: 20px; }
 .tbl-wrap { margin-bottom: 16px; }
 .state .v small { display: block; margin-top: 2px; }
+
+
+/* ================= scoreboard band on the replay ================= */
+.board { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.35fr); gap: 0;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-panel); overflow: hidden; margin: 8px 0 0; }
+.board > div { padding: 24px; }
+.board > div + div { border-left: 1px solid var(--line); }
+.board .side { font-size: 13px; color: var(--muted); }
+.board .chaser { font-size: 24px; line-height: 30px; font-weight: 500; color: var(--accent-ink); margin-top: 4px; }
+.board .defender { font-size: 16px; color: var(--ink-soft); margin-top: 8px; }
+.board .defender b { color: var(--ink); font-weight: 500; }
+.board .meta { font-size: 13px; line-height: 20px; color: var(--muted); margin-top: 16px; }
+.board .meta .unseen { color: var(--ink-soft); }
+.board .big { display: flex; align-items: baseline; gap: 4px; }
+.board .big .n { font-family: var(--mono); font-weight: 500; font-size: 72px; line-height: 1; color: var(--ink);
+  letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.board .big small { font-family: var(--mono); font-size: 24px; color: var(--muted); }
+.board .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 16px; }
+.board .who { font-size: 13px; color: var(--muted); }
+.cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cell { background: #070910; border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 12px; }
+.cell .l { font-size: 12px; color: var(--muted); }
+.cell .v { font-family: var(--mono); font-weight: 500; font-size: 26px; line-height: 1; color: var(--ink); margin-top: 8px;
+  font-variant-numeric: tabular-nums; }
+.cell .v.wk { color: var(--ink); }
+.cell .s { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 6px; }
+.board .says { margin-top: 16px; }
+@media (max-width: 960px) { .board { grid-template-columns: 1fr; } .board > div + div { border-left: 0; border-top: 1px solid var(--line); } }
+
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.legend i.dot { border-radius: 50%; }
+.st-key-manhattan [data-testid="stPlotlyChart"] { border-radius: var(--r-card); }
+.board { margin-bottom: 24px; }
+.kpi { background: #070910; border-color: var(--line-2); }
+.kpi .n { font-family: var(--mono); font-size: 28px; letter-spacing: -0.02em; }
+.readout .n, .readout .n small { font-family: var(--mono); letter-spacing: -0.04em; }
+.state > div { background: #070910; border: 1px solid var(--line); }
+.state .v { font-family: var(--mono); }
