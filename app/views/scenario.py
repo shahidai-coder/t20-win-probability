@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from app import charts, core, ui
+from app import charts, core, theme, ui
 
 OVERS = [f"{o}.{b}" for o in range(20) for b in range(6)]
 
@@ -21,7 +21,9 @@ def render():
         ui.box_title("The match so far")
         a, b = st.columns(2)
         target = a.number_input("Target", 60, 300, 180, step=1)
-        league = b.segmented_control("League", ["PSL", "IPL"], default="PSL") or "PSL"
+        with b:
+            theme.league_switch("scenario")
+        league = theme.current()["name"]
         ob = st.select_slider("Overs bowled", OVERS, value="14.0")
         bowled = _balls(ob)
         score = st.slider("Runs scored", 0, int(target) - 1, min(int(target) - 1, 120))
@@ -46,7 +48,7 @@ def render():
             f'<div class="says">The defending team\'s chance is everything else: <b>{ui.pct(1 - p)}%</b>.</div></div>')
 
     ui.section("Runs needed against wickets in hand",
-               f"Same {row['balls_left']} balls left. Each line is a number of wickets in hand; yours is in gold")
+               f"Same {row['balls_left']} balls left. Each line is a number of wickets in hand; yours is highlighted")
     rn = np.arange(1, max(row["runs_needed"] * 2, 40) + 1)
     curves = {}
     for wl in sorted({2, 4, 6, 8, 10, 10 - wickets}):

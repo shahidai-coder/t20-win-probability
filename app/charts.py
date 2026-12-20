@@ -1,18 +1,26 @@
-"""Plotly charts. Floodlight gold is the chasing side, slate the defending side, ball red only marks wickets."""
+"""Plotly charts, coloured by the league theme: accent = chasing side, slate = defending side, ball colour = wickets."""
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
-INK, INK_SOFT, MUTED, RULE, GRID = "#EEF0F5", "#A3A9B8", "#7E8699", "#2A3244", "#1A2030"
-SURFACE, ACCENT, ACCENT_FILL = "#11151F", "#F2C14E", "rgba(242,193,78,.24)"
-NEUTRAL, NEUTRAL_SOFT, SLATE_FILL, BALL = "#5E6B85", "#2E3850", "rgba(94,107,133,.28)", "#E0533D"
+from app import theme
+
 FONT, MONO = "Space Grotesk, system-ui, sans-serif", "JetBrains Mono, ui-monospace, monospace"
 NOBAR = {"displayModeBar": False}
+_KEYS = ["INK", "INK_SOFT", "MUTED", "RULE", "GRID", "SURFACE", "ACCENT", "ACCENT_FILL", "NEUTRAL", "NEUTRAL_SOFT",
+         "SLATE_FILL", "BALL"]
+
+
+def _pal():
+    """Colours of the league being watched."""
+    c = theme.current()["chart"]
+    return [c[k] for k in _KEYS]
 
 
 def _base(fig: go.Figure, height: int, title: str = "", top: int = 24) -> go.Figure:
+    INK, INK_SOFT, MUTED, RULE, GRID, SURFACE, ACCENT, ACCENT_FILL, NEUTRAL, NEUTRAL_SOFT, SLATE_FILL, BALL = _pal()
     axis = dict(gridcolor=GRID, zeroline=False, linecolor=RULE, showline=False, tickcolor=RULE, automargin=True,
                 tickfont=dict(family=MONO, size=11, color=MUTED), title=dict(font=dict(size=12, color=MUTED), standoff=12))
     fig.update_layout(
@@ -26,7 +34,8 @@ def _base(fig: go.Figure, height: int, title: str = "", top: int = 24) -> go.Fig
 
 
 def worm(b: pd.DataFrame, selected: int, chaser_won: int, chaser: str, defender: str) -> go.Figure:
-    """Tug of war: gold above 50% while the chasing side leads, slate below while the defending side does."""
+    """Tug of war: the chasing side's colour above 50% while it leads, slate below while the defending side does."""
+    INK, INK_SOFT, MUTED, RULE, GRID, SURFACE, ACCENT, ACCENT_FILL, NEUTRAL, NEUTRAL_SOFT, SLATE_FILL, BALL = _pal()
     x = list(b.ball_idx) + [len(b)]
     y = np.array(list(b.p * 100) + [100.0 * chaser_won])
     hover = [f"{o}  {s}/{w}, need {n} from {bl}" for o, s, w, n, bl in
@@ -61,6 +70,7 @@ def worm(b: pd.DataFrame, selected: int, chaser_won: int, chaser: str, defender:
 
 def manhattan(b: pd.DataFrame, selected_over: int | None) -> go.Figure:
     """Cricket's own chart: runs in each over of the chase, with wickets as red dots on top."""
+    INK, INK_SOFT, MUTED, RULE, GRID, SURFACE, ACCENT, ACCENT_FILL, NEUTRAL, NEUTRAL_SOFT, SLATE_FILL, BALL = _pal()
     ov = b.over_ball.str.split(".").str[0].astype(int)
     per = b.groupby(ov).agg(runs=("ball_runs", "sum"), wkts=("wicket", "sum")).reindex(range(ov.max() + 1), fill_value=0)
     colors = [ACCENT if o == selected_over else NEUTRAL for o in per.index]
@@ -81,6 +91,7 @@ def manhattan(b: pd.DataFrame, selected_over: int | None) -> go.Figure:
 
 def scenario(curves: dict[int, tuple[np.ndarray, np.ndarray]], current_wl: int, current_rn: int, current_p: float):
     """Chance against runs needed, one line per wickets-in-hand; the current one carries the accent."""
+    INK, INK_SOFT, MUTED, RULE, GRID, SURFACE, ACCENT, ACCENT_FILL, NEUTRAL, NEUTRAL_SOFT, SLATE_FILL, BALL = _pal()
     fig = go.Figure()
     for wl, (rn, p) in sorted(curves.items()):
         on = wl == current_wl
@@ -100,6 +111,7 @@ def scenario(curves: dict[int, tuple[np.ndarray, np.ndarray]], current_wl: int, 
 
 
 def calibration(c: pd.DataFrame) -> go.Figure:
+    INK, INK_SOFT, MUTED, RULE, GRID, SURFACE, ACCENT, ACCENT_FILL, NEUTRAL, NEUTRAL_SOFT, SLATE_FILL, BALL = _pal()
     fig = go.Figure()
     fig.add_scatter(x=[0, 100], y=[0, 100], mode="lines", line=dict(color=NEUTRAL, dash="dot", width=1.2), hoverinfo="skip")
     fig.add_scatter(x=c.predicted * 100, y=c.actual * 100, mode="lines+markers", line=dict(color=ACCENT, width=2),
@@ -112,6 +124,7 @@ def calibration(c: pd.DataFrame) -> go.Figure:
 
 
 def trials(t: pd.DataFrame) -> go.Figure:
+    INK, INK_SOFT, MUTED, RULE, GRID, SURFACE, ACCENT, ACCENT_FILL, NEUTRAL, NEUTRAL_SOFT, SLATE_FILL, BALL = _pal()
     done = t[t.state == "complete"].copy()
     pruned = t[t.state == "pruned"]
     fig = go.Figure()

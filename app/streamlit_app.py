@@ -12,8 +12,10 @@ STATIC = Path(__file__).resolve().parent / "static"
 st.set_page_config(page_title="T20 Win Probability", page_icon=str(STATIC / "mark.svg"), layout="wide")
 st.logo(str(STATIC / "logo.svg"), size="large")
 
-from app import core, ui  # noqa: E402
+from app import core, theme, ui  # noqa: E402
 
+st.session_state.setdefault("league", "psl")
+theme.apply_query_params()
 ui.inject_css()
 
 if missing := core.missing():

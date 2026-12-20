@@ -18,7 +18,8 @@ def block(s: str):
 
 
 def inject_css():
-    block(f"<style>{CSS.read_text()}</style>")
+    from app import theme
+    block(f"<style>{CSS.read_text()}\n{theme.css_overrides()}</style>")
 
 
 def page_head(title: str, text: str = ""):

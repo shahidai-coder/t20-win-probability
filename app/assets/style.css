@@ -15,7 +15,7 @@
   --line: rgba(238,240,245,.08); --line-2: rgba(238,240,245,.16);
   --ink: #EEF0F5; --ink-soft: #A3A9B8; --muted: #7E8699;
   --accent: #F2C14E; --accent-ink: #F5CD6A; --accent-tint: rgba(242,193,78,.12); --on-accent: #1B1404;
-  --ball: #E0533D; --slate: #5E6B85; --slate-tint: rgba(94,107,133,.22);
+  --inset: #070910; --ball: #E0533D; --slate: #5E6B85; --slate-tint: rgba(94,107,133,.22);
   --neg: #E0533D;
   --body: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
@@ -43,7 +43,7 @@ footer, #MainMenu { visibility: hidden; }
 /* signature: an over.ball stamp, like a scoreboard */
 .ov { display: inline-flex; align-items: center; height: 22px; padding: 0 6px; border-radius: var(--r-tag);
   font-family: var(--mono); font-size: 12px; font-weight: 500; line-height: 22px; color: var(--accent-ink);
-  background: #070910; border: 1px solid var(--line-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  background: var(--inset); border: 1px solid var(--line-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ov.on { color: var(--on-accent); background: var(--accent); border-color: transparent; }
 
 /* ---------- top bar */
@@ -198,7 +198,7 @@ footer, #MainMenu { visibility: hidden; }
 .board .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 16px; }
 .board .who { font-size: 13px; color: var(--muted); }
 .cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.cell { background: #070910; border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 12px; }
+.cell { background: var(--inset); border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 12px; }
 .cell .l { font-size: 12px; color: var(--muted); }
 .cell .v { font-family: var(--mono); font-weight: 500; font-size: 26px; line-height: 1; color: var(--ink); margin-top: 8px;
   font-variant-numeric: tabular-nums; }
@@ -212,8 +212,32 @@ footer, #MainMenu { visibility: hidden; }
 .legend i.dot { border-radius: 50%; }
 .st-key-manhattan [data-testid="stPlotlyChart"] { border-radius: var(--r-card); }
 .board { margin-bottom: 24px; }
-.kpi { background: #070910; border-color: var(--line-2); }
+.kpi { background: var(--inset); border-color: var(--line-2); }
 .kpi .n { font-family: var(--mono); font-size: 28px; letter-spacing: -0.02em; }
 .readout .n, .readout .n small { font-family: var(--mono); letter-spacing: -0.04em; }
-.state > div { background: #070910; border: 1px solid var(--line); }
+.state > div { background: var(--inset); border: 1px solid var(--line); }
 .state .v { font-family: var(--mono); }
+
+/* ================= league switch, crests and the match picker ================= */
+.crest { display: block; flex: none; filter: drop-shadow(0 1px 0 rgba(0,0,0,.25)); }
+.board .team { display: flex; align-items: center; gap: 12px; }
+.board .vsrow { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--ink-soft); }
+.board .vsrow b { color: var(--ink); font-weight: 500; }
+.picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.pick { display: grid; grid-template-columns: 28px 1fr 28px; gap: 10px; align-items: center; padding: 10px 12px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-ctl); text-decoration: none !important;
+  transition: background-color var(--fast) var(--ease), border-color var(--fast) var(--ease); }
+.pick:hover { background: var(--tint); border-color: var(--line-2); }
+.pick.on { border-color: var(--accent); background: var(--accent-tint); }
+.pick .t { min-width: 0; }
+.pick .t b { display: block; font-size: 13px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pick .t span { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+.pick .t span.won { color: var(--accent-ink); }
+.st-key-picker { max-height: 296px; overflow-y: auto; padding-right: 4px; }
+.lg-badge { font-family: var(--mono); font-size: 12px; color: var(--accent-ink); }
+
+/* sliders and switches: quiet chrome in both league themes */
+[data-testid="stSliderThumbValue"] { color: var(--ink-soft) !important; }
+[data-baseweb="slider"] [role="slider"] { background-color: var(--ink) !important; box-shadow: 0 0 0 3px var(--card) !important; }
+[data-testid="stButtonGroup"] button[kind$="Active"], [data-testid="stButtonGroup"] button[aria-checked="true"] {
+  background: var(--accent-tint) !important; border-color: var(--accent) !important; color: var(--accent-ink) !important; }

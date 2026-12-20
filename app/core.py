@@ -60,11 +60,12 @@ def matches_all() -> pd.DataFrame:
 
 
 @st.cache_data
-def psl() -> tuple[pd.DataFrame, pd.DataFrame]:
-    """PSL matches (newest first) and their deliveries with the model's chance before every ball."""
+def league_data(league: str = "psl") -> tuple[pd.DataFrame, pd.DataFrame]:
+    """One league's matches (newest first) and their deliveries with the model's chance before every ball."""
     matches = pd.read_parquet(MATCHES_PATH)
     balls = pd.read_parquet(BALLS_PATH)
-    league = "psl" if (matches.league == "psl").any() else matches.league.iloc[0]
+    if not (matches.league == league).any():
+        league = matches.league.iloc[0]
     matches = matches[matches.league == league].sort_values("date", ascending=False).reset_index(drop=True)
     balls = balls[balls.match_id.isin(matches.match_id)].copy()
     balls["p"] = predict(balls)

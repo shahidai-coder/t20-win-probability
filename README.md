@@ -1,6 +1,6 @@
 # T20 Win Probability
 
-What is the chance the chasing team wins, before every ball of a T20 chase? This project answers that for the Pakistan Super League with a PyTorch network trained on ball-by-ball data from the PSL and the IPL, tuned with Optuna, and tracked from first trial to registered model with MLflow. A Streamlit app replays any PSL chase ball by ball.
+What is the chance the chasing team wins, before every ball of a T20 chase? This project answers that for the Pakistan Super League with a PyTorch network trained on ball-by-ball data from the PSL and the IPL, tuned with Optuna, and tracked from first trial to registered model with MLflow. A Streamlit app replays any PSL or IPL chase ball by ball, re-themed for each league, with original team crests.
 
 - **Author:** Shahid Ali
 - **Live app:** add your Streamlit Cloud link here
