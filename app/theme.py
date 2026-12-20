@@ -12,18 +12,18 @@ import streamlit as st
 
 THEMES = {
     "psl": {
-        # Daylight scorebook: near-white paper, Pakistan green for the chasing side.
-        "name": "PSL", "mode": "light",
+        # Floodlit emerald: a lifted deep green (not near-black), trophy gold for the chasing side.
+        "name": "PSL", "mode": "dark",
         "css": {
-            "--paper": "#F4F7F3", "--card": "#FFFFFF", "--tint": "#EBF1EC", "--raised": "#E1EAE3", "--inset": "#F3F7F4",
-            "--line": "rgba(16,40,28,.10)", "--line-2": "rgba(16,40,28,.18)",
-            "--ink": "#0F1F18", "--ink-soft": "#43564C", "--muted": "#62746A",
-            "--accent": "#0B8A4E", "--accent-ink": "#08743F", "--accent-tint": "rgba(11,138,78,.10)", "--on-accent": "#FFFFFF",
-            "--slate": "#93A3AE", "--ball": "#D9412B", "--shadow": "0 1px 2px rgba(15,31,24,.05), 0 6px 20px rgba(15,31,24,.05)",
+            "--paper": "#12271F", "--card": "#183229", "--tint": "#1F3C32", "--raised": "#26473B", "--inset": "#0E1F18",
+            "--line": "rgba(236,246,240,.09)", "--line-2": "rgba(236,246,240,.18)",
+            "--ink": "#F1F7F3", "--ink-soft": "#B6C9BE", "--muted": "#90A79B",
+            "--accent": "#F4C95D", "--accent-ink": "#F7D57E", "--accent-tint": "rgba(244,201,93,.14)", "--on-accent": "#1C1503",
+            "--slate": "#7E9A8E", "--ball": "#F26B57", "--shadow": "0 1px 2px rgba(0,0,0,.12), 0 8px 24px rgba(0,0,0,.14)",
         },
-        "chart": dict(INK="#0F1F18", INK_SOFT="#43564C", MUTED="#62746A", RULE="#D3DDD6", GRID="#EDF2EE",
-                      SURFACE="#FFFFFF", ACCENT="#0B8A4E", ACCENT_FILL="rgba(11,138,78,.16)", NEUTRAL="#93A3AE",
-                      NEUTRAL_SOFT="#CBD5DB", SLATE_FILL="rgba(147,163,174,.22)", BALL="#D9412B"),
+        "chart": dict(INK="#F1F7F3", INK_SOFT="#B6C9BE", MUTED="#90A79B", RULE="#2F5244", GRID="#1F3C32",
+                      SURFACE="#183229", ACCENT="#F4C95D", ACCENT_FILL="rgba(244,201,93,.22)", NEUTRAL="#7E9A8E",
+                      NEUTRAL_SOFT="#3A5C4F", SLATE_FILL="rgba(126,154,142,.26)", BALL="#F26B57"),
     },
     "ipl": {
         "name": "IPL", "mode": "dark",
