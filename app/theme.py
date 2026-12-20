@@ -12,26 +12,27 @@ import streamlit as st
 
 THEMES = {
     "psl": {
-        "name": "PSL",
+        # Daylight scorebook: near-white paper, Pakistan green for the chasing side.
+        "name": "PSL", "mode": "light",
         "css": {
-            "--paper": "#06110C", "--card": "#0B1912", "--tint": "#11231A", "--raised": "#173022", "--inset": "#040B08",
-            "--line": "rgba(232,245,238,.08)", "--line-2": "rgba(232,245,238,.16)",
-            "--ink": "#ECF4EF", "--ink-soft": "#A1B5AA", "--muted": "#7B9186",
-            "--accent": "#3DDC84", "--accent-ink": "#6BE7A3", "--accent-tint": "rgba(61,220,132,.14)", "--on-accent": "#04130B",
-            "--slate": "#5E7A6E", "--ball": "#E0533D",
+            "--paper": "#F4F7F3", "--card": "#FFFFFF", "--tint": "#EBF1EC", "--raised": "#E1EAE3", "--inset": "#F3F7F4",
+            "--line": "rgba(16,40,28,.10)", "--line-2": "rgba(16,40,28,.18)",
+            "--ink": "#0F1F18", "--ink-soft": "#43564C", "--muted": "#62746A",
+            "--accent": "#0B8A4E", "--accent-ink": "#08743F", "--accent-tint": "rgba(11,138,78,.10)", "--on-accent": "#FFFFFF",
+            "--slate": "#93A3AE", "--ball": "#D9412B", "--shadow": "0 1px 2px rgba(15,31,24,.05), 0 6px 20px rgba(15,31,24,.05)",
         },
-        "chart": dict(INK="#ECF4EF", INK_SOFT="#A1B5AA", MUTED="#7B9186", RULE="#22382C", GRID="#142A1E",
-                      SURFACE="#0B1912", ACCENT="#3DDC84", ACCENT_FILL="rgba(61,220,132,.22)", NEUTRAL="#5E7A6E",
-                      NEUTRAL_SOFT="#2A4236", SLATE_FILL="rgba(94,122,110,.30)", BALL="#E0533D"),
+        "chart": dict(INK="#0F1F18", INK_SOFT="#43564C", MUTED="#62746A", RULE="#D3DDD6", GRID="#EDF2EE",
+                      SURFACE="#FFFFFF", ACCENT="#0B8A4E", ACCENT_FILL="rgba(11,138,78,.16)", NEUTRAL="#93A3AE",
+                      NEUTRAL_SOFT="#CBD5DB", SLATE_FILL="rgba(147,163,174,.22)", BALL="#D9412B"),
     },
     "ipl": {
-        "name": "IPL",
+        "name": "IPL", "mode": "dark",
         "css": {
             "--paper": "#060A1A", "--card": "#0B1230", "--tint": "#111A40", "--raised": "#18234F", "--inset": "#040716",
             "--line": "rgba(232,238,255,.08)", "--line-2": "rgba(232,238,255,.16)",
             "--ink": "#EEF1FF", "--ink-soft": "#A6AED0", "--muted": "#7F89B2",
             "--accent": "#FF9F1C", "--accent-ink": "#FFB54D", "--accent-tint": "rgba(255,159,28,.14)", "--on-accent": "#1A0E00",
-            "--slate": "#4B5E96", "--ball": "#FF4D6D",
+            "--slate": "#4B5E96", "--ball": "#FF4D6D", "--shadow": "none",
         },
         "chart": dict(INK="#EEF1FF", INK_SOFT="#A6AED0", MUTED="#7F89B2", RULE="#24305E", GRID="#141C40",
                       SURFACE="#0B1230", ACCENT="#FF9F1C", ACCENT_FILL="rgba(255,159,28,.22)", NEUTRAL="#4B5E96",
@@ -66,8 +67,49 @@ def current() -> dict:
     return THEMES[league()]
 
 
+# Streamlit draws its own widgets from config.toml (dark). In the light theme these rules repaint them.
+LIGHT_WIDGETS = """
+.stApp { color-scheme: light; }
+[data-testid="stHeader"] nav a p, [data-testid="stHeader"] nav a span, [data-testid="stTopNavLinkContainer"] p,
+[data-testid="stTopNavLinkContainer"] span { color: var(--ink) !important; }
+[data-testid="stHeader"] nav a[aria-current="page"], [data-testid="stTopNavLinkContainer"] a[aria-current="page"] { background: var(--tint) !important; }
+[data-testid="stWidgetLabel"] p, [data-testid="stWidgetLabel"] { color: var(--ink) !important; }
+[data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="base-input"] { background-color: var(--card) !important; border-color: var(--line-2) !important; }
+[data-baseweb="select"] *, [data-baseweb="input"] input, [data-baseweb="base-input"] input { color: var(--ink) !important; -webkit-text-fill-color: var(--ink) !important; }
+[data-baseweb="select"] svg { fill: var(--muted) !important; color: var(--muted) !important; }
+[data-testid="stSelectbox"] [data-baseweb="select"] div, [data-testid="stSelectbox"] [data-baseweb="select"] input {
+  background-color: var(--card) !important; color: var(--ink) !important; }
+[data-testid="stSelectbox"] [data-baseweb="select"] > div { border: 1px solid var(--line-2) !important; }
+[data-baseweb="slider"] [role="slider"] { background-color: var(--accent) !important; }
+[data-baseweb="popover"] > div, [data-baseweb="menu"], [data-baseweb="popover"] ul { background-color: var(--card) !important; color: var(--ink) !important; }
+[data-baseweb="popover"] li { color: var(--ink) !important; }
+[data-baseweb="popover"] li:hover, [data-baseweb="popover"] li[aria-selected="true"] { background-color: var(--tint) !important; }
+[data-testid="stSliderTickBarMin"], [data-testid="stSliderTickBarMax"] { color: var(--muted) !important; }
+[data-testid="stButtonGroup"] button { background-color: var(--card) !important; color: var(--ink-soft) !important; border-color: var(--line-2) !important; }
+[data-testid="stButtonGroup"] button p { color: inherit !important; }
+[data-testid="stNumberInput"] button { background-color: var(--tint) !important; color: var(--ink) !important; }
+[data-testid="stNumberInput"] input, [data-testid="stNumberInput"] [data-baseweb="input"],
+[data-testid="stNumberInput"] [data-baseweb="input"] > div { background-color: var(--card) !important; color: var(--ink) !important;
+  -webkit-text-fill-color: var(--ink) !important; }
+[data-testid="stExpander"] details, [data-testid="stExpander"] summary { background-color: var(--card) !important; color: var(--ink) !important; }
+[data-testid="stExpander"] summary svg { color: var(--ink) !important; fill: var(--ink) !important; }
+[data-testid="stCode"] pre, [data-testid="stCode"] code { background-color: var(--tint) !important; color: var(--ink) !important; }
+[data-testid="stCaptionContainer"] p { color: var(--muted) !important; }
+[data-testid="stHeaderActionElements"], [data-testid="stToolbar"] button { color: var(--ink) !important; }
+.board, .kpi, .swings, .pick, [data-testid="stPlotlyChart"], [class*="st-key-card_"], .tbl-wrap, .readout { box-shadow: var(--shadow); }
+.pick:hover { box-shadow: 0 1px 2px rgba(15,31,24,.06), 0 8px 24px rgba(15,31,24,.08); }
+.crest { filter: none; }
+"""
+
+
 def css_overrides() -> str:
-    return ":root { " + " ".join(f"{k}: {v};" for k, v in current()["css"].items()) + " }"
+    t = current()
+    css = ":root { " + " ".join(f"{k}: {v};" for k, v in t["css"].items()) + f" color-scheme: {t['mode']}; }}"
+    return css + (LIGHT_WIDGETS if t["mode"] == "light" else "")
+
+
+def logo_file() -> str:
+    return "logo-light.svg" if current()["mode"] == "light" else "logo.svg"
 
 
 def _team(name: str) -> tuple[str, str]:

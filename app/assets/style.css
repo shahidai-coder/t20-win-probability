@@ -241,3 +241,8 @@ footer, #MainMenu { visibility: hidden; }
 [data-baseweb="slider"] [role="slider"] { background-color: var(--ink) !important; box-shadow: 0 0 0 3px var(--card) !important; }
 [data-testid="stButtonGroup"] button[kind$="Active"], [data-testid="stButtonGroup"] button[aria-checked="true"] {
   background: var(--accent-tint) !important; border-color: var(--accent) !important; color: var(--accent-ink) !important; }
+
+/* tables: hairlines between rows only, never Streamlit's own cell borders */
+.tbl th, .tbl td { border-left: 0 !important; border-right: 0 !important; border-bottom: 0 !important; }
+.tbl th { border-top: 0 !important; }
+.tbl td { border-top: 1px solid var(--line) !important; }
