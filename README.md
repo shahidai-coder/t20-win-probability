@@ -3,10 +3,14 @@
 What is the chance the chasing team wins, before every ball of a T20 chase? This project answers that for the Pakistan Super League with a PyTorch network trained on ball-by-ball data from the PSL and the IPL, tuned with Optuna, and tracked from first trial to registered model with MLflow. A Streamlit app replays any PSL or IPL chase ball by ball, re-themed for each league, with original team crests.
 
 - **Author:** Shahid Ali
-- **Live app:** add your Streamlit Cloud link here
+- **Live app:** https://t20-win-probability-p4ai.streamlit.app
 - **Data:** [Cricsheet](https://cricsheet.org), Open Data Commons Attribution License (ODC-BY)
 
-![Watching the 2026 PSL final](results/figures/app_replay.png)
+| PSL theme | IPL theme |
+|---|---|
+| ![Replaying a PSL 2026 chase](results/figures/app_replay.png) | ![Replaying an IPL 2026 chase](results/figures/app_replay_ipl.png) |
+
+The app has four pages: **Watch a chase** (pick any PSL or IPL match and step through it ball by ball), **Set up a chase** (describe any match situation), **How well it works** (test-season results, calibration, Optuna trials) and **How it works** (data, split, features, limits). Each league has its own theme, and every team has an original club-style badge.
 
 ---
 
@@ -88,12 +92,16 @@ Honest reading: logistic regression is marginally better on log loss (0.3442 vs 
 
 A sanity check after training adds 10 runs to the target with nothing else changed. The chance should never go up, and that holds for 100.0% of test situations.
 
+![Results page](results/figures/app_performance.png)
+
 ## 8. Limitations
 
 - It does not know who is batting or bowling.
 - It covers the chase only; the first innings has no target yet.
 - Pitch, venue and dew are not in the inputs.
 - Rare situations (60 needed off 12) rest on very little data.
+
+![Set up any chase](results/figures/app_scenario.png)
 
 ## 9. Run it
 
