@@ -1,0 +1,9 @@
+# What the Streamlit app needs (Streamlit Cloud installs this file).
+# CPU-only PyTorch keeps the install small; the extra index serves it for Linux, Windows and macOS.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0
+streamlit==1.68.0
+pandas==3.0.6
+numpy==2.5.3
+plotly==7.2.0
+pyarrow==26.0.1

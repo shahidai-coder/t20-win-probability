@@ -1,0 +1,23 @@
+{
+ "usable_matches": 1524,
+ "deliveries": 176675,
+ "skipped": {
+  "rain-affected (DLS)": 27,
+  "no result": 12,
+  "target reduced": 17,
+  "tie": 20
+ },
+ "chaser_win_rate": 0.5492125984251969,
+ "by_league": {
+  "ipl": {
+   "matches": 1185,
+   "first_year": 2008,
+   "last_year": 2026
+  },
+  "psl": {
+   "matches": 339,
+   "first_year": 2016,
+   "last_year": 2026
+  }
+ }
+}

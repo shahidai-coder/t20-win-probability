@@ -1,0 +1,6 @@
+# Everything needed to rebuild the data, tune, train and track the model.
+-r requirements.txt
+optuna==5.1.0
+mlflow==3.18.2
+scikit-learn==1.9.1
+pytest==9.1.1
