@@ -32,8 +32,8 @@ def _picker(ms: pd.DataFrame, league: str, year: int, selected: str):
         res = f"{'chased it' if r.chaser_won else 'fell short'} · {r.date:%d %b}"
         cards.append(
             f'<a class="pick{" on" if r.match_id == selected else ""}" href="{href}" target="_self">'
-            f'{theme.crest(r.chaser, 28)}<span class="t"><b>{html.escape(r.chaser)} v {html.escape(r.defender)}</b>'
-            f'<span class="{won}">chasing {r.target} · {res}</span></span>{theme.crest(r.defender, 28)}</a>')
+            f'{theme.crest(r.chaser, 34)}<span class="t"><b>{html.escape(r.chaser)} v {html.escape(r.defender)}</b>'
+            f'<span class="{won}">chasing {r.target} · {res}</span></span>{theme.crest(r.defender, 34)}</a>')
     with st.container(key="picker"):
         ui.block(f'<div class="picker">{"".join(cards)}</div>')
 
@@ -103,8 +103,8 @@ def render():
     ui.block(
         f'<div class="board">'
         f'<div><div class="side">Chasing {m.target}</div>'
-        f'<div class="team">{theme.crest(m.chaser, 48)}<div class="chaser">{html.escape(m.chaser)}</div></div>'
-        f'<div class="vsrow">against {theme.crest(m.defender, 24)}<b>{html.escape(m.defender)}</b></div>'
+        f'<div class="team">{theme.crest(m.chaser, 56)}<div class="chaser">{html.escape(m.chaser)}</div></div>'
+        f'<div class="vsrow">against {theme.crest(m.defender, 26)}<b>{html.escape(m.defender)}</b></div>'
         f'<div class="meta">{m.date:%a %d %b %Y} · {html.escape(m.venue.split(",")[0])}<br>'
         f'{html.escape(m.winner)} won by {html.escape(m.margin)}<br><span class="unseen">{seen}</span></div></div>'
         f'<div><div class="top"><span class="who">Chance {html.escape(chaser)} win</span>{stamp}</div>'

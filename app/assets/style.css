@@ -224,7 +224,7 @@ footer, #MainMenu { visibility: hidden; }
 .board .vsrow { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--ink-soft); }
 .board .vsrow b { color: var(--ink); font-weight: 500; }
 .picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
-.pick { display: grid; grid-template-columns: 28px 1fr 28px; gap: 10px; align-items: center; padding: 10px 12px;
+.pick { display: grid; grid-template-columns: 34px 1fr 34px; gap: 10px; align-items: center; padding: 10px 12px;
   background: var(--card); border: 1px solid var(--line); border-radius: var(--r-ctl); text-decoration: none !important;
   transition: background-color var(--fast) var(--ease), border-color var(--fast) var(--ease); }
 .pick:hover { background: var(--tint); border-color: var(--line-2); }

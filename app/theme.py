@@ -7,8 +7,13 @@ they stay sharp at any size. They are not the teams' official logos.
 from __future__ import annotations
 
 import html
+import re
+from functools import lru_cache
+from pathlib import Path
 
 import streamlit as st
+
+CRESTS = Path(__file__).resolve().parent / "static" / "crests"
 
 THEMES = {
     "psl": {
@@ -128,19 +133,74 @@ def _light(hex_color: str) -> bool:
     return 0.299 * r + 0.587 * g + 0.114 * b > 150
 
 
+def _shade(hex_color: str, f: float) -> str:
+    """f < 0 darkens, f > 0 lightens."""
+    if not hex_color.startswith("#"):
+        return hex_color
+    r, g, b = (int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
+    t = 255 if f > 0 else 0
+    f = abs(f)
+    return "#" + "".join(f"{int(c + (t - c) * f):02X}" for c in (r, g, b))
+
+
+def slug(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+@lru_cache(maxsize=None)
+def _image_for(name: str) -> str | None:
+    """A logo image you added yourself in app/static/crests/<team-slug>.png|svg|webp, if there is one."""
+    for ext in ("svg", "png", "webp"):
+        if (CRESTS / f"{slug(name)}.{ext}").exists():
+            return f"/app/static/crests/{slug(name)}.{ext}"
+    return None
+
+
+# Badge outlines in a 40x40 box. Each team gets one by a stable hash, so the set feels like a league of clubs.
+_SHAPES = {
+    "shield": "M20 2.5 34.5 7.5v12c0 9-6.2 15.4-14.5 18.5C11.7 34.9 5.5 28.5 5.5 19.5v-12Z",
+    "roundel": "M20 3a17 17 0 1 0 0.01 0Z",
+    "hex": "M20 2.5 35 11v18L20 37.5 5 29V11Z",
+    "pennant": "M6 4h28v20c0 6-6.5 10.5-14 13.5C12.5 34.5 6 30 6 24Z",
+}
+# Patterns drawn inside the badge, in the team's colour and a deeper shade of it.
+_PATTERNS = {
+    "split": '<path d="M0 0h20v40H0Z" fill="{dark}"/>',
+    "diagonal": '<path d="M0 26 40 6v34H0Z" fill="{dark}"/>',
+    "stripes": '<path d="M8 0h5v40H8ZM18 0h5v40h-5ZM28 0h5v40h-5Z" fill="{dark}" opacity=".75"/>',
+    "chevron": '<path d="M0 22 20 32 40 22v18H0Z" fill="{dark}"/><path d="M0 18 20 28 40 18v3L20 31 0 21Z" fill="{light}" opacity=".55"/>',
+    "band": '<path d="M0 15h40v10H0Z" fill="{dark}"/>',
+}
+
+
 def crest(name: str, size: int = 40) -> str:
-    """An original monogram crest: a shield in the team's colour with its initials, as crisp SVG."""
+    """The team's image from app/static/crests if you added one, otherwise an original club-style badge:
+    a shape and a pattern in the team's kit colour, a soft sheen and its initials. Not the official logo."""
+    img = _image_for(name)
+    if img:
+        return (f'<img class="crest" src="{img}" width="{size}" height="{size}" alt="{html.escape(name)}" '
+                f'style="object-fit:contain">')
     initials, color = _team(name)
-    ink = "#0B0B0B" if _light(color) else "#FFFFFF"
-    fs = {1: 18, 2: 15, 3: 12}.get(len(initials), 11)
-    return (f'<svg class="crest" width="{size}" height="{size}" viewBox="0 0 40 40" role="img" aria-label="{html.escape(name)}">'
-            f'<path d="M20 2.5 34.5 7.5v12c0 9-6.2 15.4-14.5 18.5C11.7 34.9 5.5 28.5 5.5 19.5v-12Z" fill="{color}"/>'
-            f'<path d="M20 2.5 34.5 7.5v12c0 9-6.2 15.4-14.5 18.5C11.7 34.9 5.5 28.5 5.5 19.5v-12Z" fill="none" '
-            f'stroke="rgba(255,255,255,.28)" stroke-width="1"/>'
-            f'<path d="M9 9.6 20 5.8l11 3.8" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1"/>'
-            f'<text x="20" y="22.5" text-anchor="middle" dominant-baseline="middle" fill="{ink}" '
-            f'font-family="Space Grotesk, system-ui, sans-serif" font-weight="600" font-size="{fs}" '
-            f'letter-spacing=".02em">{html.escape(initials)}</text></svg>')
+    h = sum((i + 1) * ord(c) for i, c in enumerate(name))
+    shape = _SHAPES[list(_SHAPES)[h % len(_SHAPES)]]
+    pattern = _PATTERNS[list(_PATTERNS)[(h // 7) % len(_PATTERNS)]].format(dark=_shade(color, -0.32),
+                                                                           light=_shade(color, 0.45))
+    ink = "#111111" if _light(color) else "#FFFFFF"
+    fs = {1: 15, 2: 12.5, 3: 9.5}.get(len(initials), 9)
+    uid = slug(name)
+    return (
+        f'<svg class="crest" width="{size}" height="{size}" viewBox="0 0 40 40" role="img" aria-label="{html.escape(name)}">'
+        f'<defs><clipPath id="c-{uid}"><path d="{shape}"/></clipPath>'
+        f'<linearGradient id="g-{uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/>'
+        f'<stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'
+        f'<g clip-path="url(#c-{uid})"><rect width="40" height="40" fill="{color}"/>{pattern}'
+        f'<rect width="40" height="40" fill="url(#g-{uid})"/></g>'
+        f'<path d="{shape}" fill="none" stroke="{_shade(color, -0.45)}" stroke-width="1.6"/>'
+        f'<path d="{shape}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".7" transform="translate(20 20) scale(.86) translate(-20 -20)"/>'
+        f'<circle cx="20" cy="20.5" r="9.2" fill="{_shade(color, -0.5) if not _light(color) else _shade(color, 0.6)}" opacity=".55"/>'
+        f'<text x="20" y="21" text-anchor="middle" dominant-baseline="middle" fill="{ink}" '
+        f'font-family="Space Grotesk, system-ui, sans-serif" font-weight="600" font-size="{fs}" letter-spacing=".02em">'
+        f'{html.escape(initials)}</text></svg>')
 
 
 def league_switch(where: str):
