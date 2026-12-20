@@ -12,18 +12,18 @@ import streamlit as st
 
 THEMES = {
     "psl": {
-        # Floodlit emerald: a lifted deep green (not near-black), trophy gold for the chasing side.
+        # Floodlit teal: a deep teal night with electric lime for the chasing side.
         "name": "PSL", "mode": "dark",
         "css": {
-            "--paper": "#12271F", "--card": "#183229", "--tint": "#1F3C32", "--raised": "#26473B", "--inset": "#0E1F18",
-            "--line": "rgba(236,246,240,.09)", "--line-2": "rgba(236,246,240,.18)",
-            "--ink": "#F1F7F3", "--ink-soft": "#B6C9BE", "--muted": "#90A79B",
-            "--accent": "#F4C95D", "--accent-ink": "#F7D57E", "--accent-tint": "rgba(244,201,93,.14)", "--on-accent": "#1C1503",
-            "--slate": "#7E9A8E", "--ball": "#F26B57", "--shadow": "0 1px 2px rgba(0,0,0,.12), 0 8px 24px rgba(0,0,0,.14)",
+            "--paper": "#0F2329", "--card": "#15303A", "--tint": "#1C3B46", "--raised": "#234652", "--inset": "#0B1C21",
+            "--line": "rgba(236,248,250,.09)", "--line-2": "rgba(236,248,250,.18)",
+            "--ink": "#F0F7F8", "--ink-soft": "#B1C8CD", "--muted": "#8BA6AC",
+            "--accent": "#C8F25A", "--accent-ink": "#D6F77F", "--accent-tint": "rgba(200,242,90,.13)", "--on-accent": "#17200A",
+            "--slate": "#6E9099", "--ball": "#FF7A59", "--shadow": "0 1px 2px rgba(0,0,0,.14), 0 8px 24px rgba(0,0,0,.16)",
         },
-        "chart": dict(INK="#F1F7F3", INK_SOFT="#B6C9BE", MUTED="#90A79B", RULE="#2F5244", GRID="#1F3C32",
-                      SURFACE="#183229", ACCENT="#F4C95D", ACCENT_FILL="rgba(244,201,93,.22)", NEUTRAL="#7E9A8E",
-                      NEUTRAL_SOFT="#3A5C4F", SLATE_FILL="rgba(126,154,142,.26)", BALL="#F26B57"),
+        "chart": dict(INK="#F0F7F8", INK_SOFT="#B1C8CD", MUTED="#8BA6AC", RULE="#2C4C57", GRID="#1C3B46",
+                      SURFACE="#15303A", ACCENT="#C8F25A", ACCENT_FILL="rgba(200,242,90,.20)", NEUTRAL="#6E9099",
+                      NEUTRAL_SOFT="#335560", SLATE_FILL="rgba(110,144,153,.26)", BALL="#FF7A59"),
     },
     "ipl": {
         "name": "IPL", "mode": "dark",

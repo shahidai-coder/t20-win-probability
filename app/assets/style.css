@@ -246,3 +246,35 @@ footer, #MainMenu { visibility: hidden; }
 .tbl th, .tbl td { border-left: 0 !important; border-right: 0 !important; border-bottom: 0 !important; }
 .tbl th { border-top: 0 !important; }
 .tbl td { border-top: 1px solid var(--line) !important; }
+
+/* ================= header: floodlight strip, divided logo, tab-style nav ================= */
+[data-testid="stHeader"] { height: 64px !important; background: var(--paper) !important;
+  border-top: 3px solid var(--accent); border-bottom: 1px solid var(--line); }
+[data-testid="stHeaderLogoContainer"] { padding-right: 20px; margin-right: 12px; border-right: 1px solid var(--line); }
+[data-testid="stHeaderLogo"] { height: 26px !important; }
+[data-testid="stTopNav"] { gap: 4px; }
+a[data-testid="stTopNavLink"] { height: 36px; padding: 0 12px !important; border-radius: var(--r-ctl) !important;
+  background: transparent !important; text-decoration: none !important;
+  transition: background-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease); }
+a[data-testid="stTopNavLink"] p { color: var(--ink-soft) !important; font-weight: 500 !important; font-size: 14px !important; }
+a[data-testid="stTopNavLink"] [data-testid="stIconMaterial"] { color: var(--muted) !important; font-size: 18px !important; }
+a[data-testid="stTopNavLink"]:hover { background: var(--tint) !important; }
+a[data-testid="stTopNavLink"]:hover p { color: var(--ink) !important; }
+a[data-testid="stTopNavLink"][aria-current="page"] { background: var(--tint) !important; box-shadow: inset 0 -2px 0 var(--accent); }
+a[data-testid="stTopNavLink"][aria-current="page"] p { color: var(--ink) !important; }
+a[data-testid="stTopNavLink"][aria-current="page"] [data-testid="stIconMaterial"] { color: var(--accent) !important; }
+[data-testid="stToolbarActions"] *, [data-testid="stHeaderActionElements"] *, [data-testid="stToolbar"] button { color: var(--ink-soft) !important; }
+.block-container { padding-top: 96px; }
+
+/* widgets always take the active league's surfaces, whatever Streamlit's global theme says */
+[data-testid="stSelectbox"] [data-baseweb="select"] > div { background-color: var(--card) !important; border: 1px solid var(--line-2) !important; }
+[data-testid="stSelectbox"] [data-baseweb="select"] div { background-color: var(--card) !important; color: var(--ink) !important; }
+[data-baseweb="popover"] > div, [data-baseweb="popover"] ul { background-color: var(--card) !important; }
+[data-baseweb="popover"] li { color: var(--ink) !important; }
+[data-baseweb="popover"] li:hover, [data-baseweb="popover"] li[aria-selected="true"] { background-color: var(--tint) !important; }
+[data-testid="stButtonGroup"] button { background-color: var(--card) !important; border-color: var(--line-2) !important; color: var(--ink-soft) !important; }
+[data-testid="stNumberInput"] [data-baseweb="input"] > div, [data-testid="stNumberInput"] input { background-color: var(--card) !important; color: var(--ink) !important; }
+[data-testid="stNumberInput"] button { background-color: var(--tint) !important; }
+[data-testid="stExpander"] details, [data-testid="stExpander"] summary { background-color: var(--card) !important; }
+[data-testid="stSelectbox"] [role="group"] { background-color: var(--card) !important; border: 1px solid var(--line-2) !important; }
+[data-testid="stSelectbox"] [role="group"]:hover { border-color: var(--ink-soft) !important; }
