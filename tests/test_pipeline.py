@@ -84,13 +84,11 @@ def test_par_never_uses_the_season_it_describes():
             assert g.par.iloc[0] == pytest.approx(last)
 
 
-
-
 def test_losing_wickets_lowers_the_chance():
     from app import core
     situations = pd.DataFrame([
-        core.state_row(target=180, score=120, balls_bowled=84, wickets=____, runs_last_12=16, wkts_last_12=0),
-        core.state_row(target=180, score=120, balls_bowled=84, wickets=____, runs_last_12=16, wkts_last_12=0),
+        core.state_row(target=180, score=120, balls_bowled=84, wickets=2, runs_last_12=16, wkts_last_12=0),
+        core.state_row(target=180, score=120, balls_bowled=84, wickets=7, runs_last_12=16, wkts_last_12=0),
     ])
     chances = core.predict(situations)
-    
+    assert chances[1] < chances[0]
