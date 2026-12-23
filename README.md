@@ -2,7 +2,7 @@
 
 What is the chance the chasing team wins, before every ball of a T20 chase? This project answers that for the Pakistan Super League with a PyTorch network trained on ball-by-ball data from the PSL and the IPL, tuned with Optuna, and tracked from first trial to registered model with MLflow. A Streamlit app replays any PSL or IPL chase ball by ball, re-themed for each league, with original team crests.
 
-- **Author:** Shahid Ali
+- **Team:** Neural Avengers
 - **Live app:** https://t20-win-probability-p4ai.streamlit.app
 - **Data:** [Cricsheet](https://cricsheet.org), Open Data Commons Attribution License (ODC-BY)
 
@@ -13,6 +13,11 @@ What is the chance the chasing team wins, before every ball of a T20 chase? This
 The app has four pages: **Watch a chase** (pick any PSL or IPL match and step through it ball by ball), **Set up a chase** (describe any match situation), **How well it works** (test-season results, calibration, Optuna trials) and **How it works** (data, split, features, limits). Each league has its own theme, and every team has an original club-style badge.
 
 ---
+
+## Team
+
+**Neural Avengers:** Shahid Ali, Muhammad Azeem and Muhammad Abdullah. This is a university group project.
+Most commits were made from Shahid's account.
 
 ## 1. Problem
 
