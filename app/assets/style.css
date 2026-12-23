@@ -283,3 +283,10 @@ a[data-testid="stTopNavLink"][aria-current="page"] [data-testid="stIconMaterial"
 /* Captions were faded by Streamlit; show them at full strength so they are readable. */
 [data-testid="stCaptionContainer"] { opacity: 1 !important; }
 [data-testid="stCaptionContainer"] p { opacity: 1 !important; color: var(--ink-soft) !important; }
+
+
+/* Phones: smaller table cells, and text wraps, so every column fits without being cut off. */
+@media (max-width: 640px) {
+  .tbl th, .tbl td, .tbl .r { padding: 10px 5px; font-size: 11px; }
+  .tbl th, .tbl td:not(.r) { white-space: normal; }
+}
