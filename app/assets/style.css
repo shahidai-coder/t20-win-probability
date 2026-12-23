@@ -278,3 +278,8 @@ a[data-testid="stTopNavLink"][aria-current="page"] [data-testid="stIconMaterial"
 [data-testid="stExpander"] details, [data-testid="stExpander"] summary { background-color: var(--card) !important; }
 [data-testid="stSelectbox"] [role="group"] { background-color: var(--card) !important; border: 1px solid var(--line-2) !important; }
 [data-testid="stSelectbox"] [role="group"]:hover { border-color: var(--ink-soft) !important; }
+
+
+/* Captions were faded by Streamlit; show them at full strength so they are readable. */
+[data-testid="stCaptionContainer"] { opacity: 1 !important; }
+[data-testid="stCaptionContainer"] p { opacity: 1 !important; color: var(--ink-soft) !important; }
