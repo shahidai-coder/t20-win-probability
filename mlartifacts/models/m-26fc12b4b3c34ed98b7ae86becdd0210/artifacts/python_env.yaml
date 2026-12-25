@@ -1,7 +1,7 @@
-python: 3.13.18
+python: 3.15.1
 build_dependencies:
-- pip==26.2.1.post1
+- pip==26.2.2
 - setuptools==84.2.1
-- wheel==0.48.0
+- wheel
 dependencies:
 - -r requirements.txt

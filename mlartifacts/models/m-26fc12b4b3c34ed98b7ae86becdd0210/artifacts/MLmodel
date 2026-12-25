@@ -1,4 +1,4 @@
-artifact_path: file:///home/claude/t20-win-probability/mlartifacts/models/m-acf2cdeaee7d4e5ea0b1758013ab4487/artifacts
+artifact_path: file:///C:/Users/ST/ai-projects/t20-win-probability/mlartifacts/models/m-26fc12b4b3c34ed98b7ae86becdd0210/artifacts
 flavors:
   python_function:
     config:
@@ -9,18 +9,18 @@ flavors:
       virtualenv: python_env.yaml
     loader_module: mlflow.pytorch
     pickle_module_name: mlflow.pytorch.pickle_module
-    python_version: 3.13.18
+    python_version: 3.15.1
   pytorch:
     code: null
     model_data: data
-    pytorch_version: 2.16.0+cu132
+    pytorch_version: 2.16.0+cpu
 is_signature_from_type_hint: false
 mlflow_version: 3.18.2
-model_id: m-acf2cdeaee7d4e5ea0b1758013ab4487
-model_size_bytes: 757057
-model_uuid: m-acf2cdeaee7d4e5ea0b1758013ab4487
+model_id: m-26fc12b4b3c34ed98b7ae86becdd0210
+model_size_bytes: 754585
+model_uuid: m-26fc12b4b3c34ed98b7ae86becdd0210
 prompts: null
-run_id: 9cf97eee815f4d3abd5ce683d4246660
+run_id: a75b18bd5cc648468f130df1c58905f2
 saved_input_example_info:
   artifact_path: input_example.json
   serving_input_path: serving_input_example.json
@@ -30,4 +30,4 @@ signature:
   outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "float32", "shape": [-1]}}]'
   params: null
 type_hint_from_example: false
-utc_time_created: '2026-12-20 05:23:12.160339'
+utc_time_created: '2026-12-25 18:23:11.995736'

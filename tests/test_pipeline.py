@@ -92,3 +92,19 @@ def test_losing_wickets_lowers_the_chance():
     ])
     chances = core.predict(situations)
     assert chances[1] < chances[0]
+
+
+def test_store_from_another_folder_is_set_aside(tmp_path):
+    import sqlite3
+    from contextlib import closing
+    from src.config import EXPERIMENT
+    from src.mlflow_store import belongs_here, set_aside_foreign_store
+    with closing(sqlite3.connect(tmp_path / "mlflow.db")) as con:
+        con.execute("CREATE TABLE experiments (name TEXT, artifact_location TEXT)")
+        con.execute("INSERT INTO experiments VALUES (?, 'file:///other/mlartifacts')", (EXPERIMENT,))
+        con.commit()
+    (tmp_path / "mlartifacts").mkdir()
+    assert belongs_here(tmp_path, "file:///other/mlartifacts")
+    backup = set_aside_foreign_store(tmp_path, "file:///here/mlartifacts")
+    assert (backup / "mlflow.db").exists() and (backup / "mlartifacts").exists()
+    assert not (tmp_path / "mlflow.db").exists()

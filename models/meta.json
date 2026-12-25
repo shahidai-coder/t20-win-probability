@@ -55,7 +55,7 @@
  "params": {
   "n_layers": 4,
   "width": 16,
-  "dropout": 0.06494197690889722,
+  "dropout": 0.0649419769088973,
   "activation": "silu",
   "lr": 0.0001909092737606099,
   "weight_decay": 0.00031314160415576943,
@@ -79,8 +79,8 @@
  "test": {
   "log_loss": 0.352510541677475,
   "brier": 0.11297782510519028,
-  "auc": 0.936760819296544,
-  "ece": 0.10849884031820423,
+  "auc": 0.9367608192965438,
+  "ece": 0.10849885383900057,
   "accuracy": 0.8393599497999843
  },
  "best_val_log_loss": 0.380486398935318,
@@ -89,10 +89,10 @@
  "n_pruned": 8,
  "monotonic_share": 1.0,
  "base_rate_train": 0.5220892429351807,
- "mlflow_run_id": "a6b77778c93c480d83c26a8aa2357b97",
+ "mlflow_run_id": "5913ca9940054eaa92ec8aad0e1f1988",
  "registered_model": "t20-win-probability",
  "model_version": 1,
- "torch_version": "2.16.0+cu132",
- "train_seconds": 164,
+ "torch_version": "2.16.0+cpu",
+ "train_seconds": 290,
  "n_matches": 1524
 }

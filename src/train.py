@@ -33,6 +33,7 @@ from torch import nn
 from src.config import (BALLS_PATH, EXPERIMENT, FEATURES, MATCHES_PATH, MAX_EPOCHS, META_PATH, MLFLOW_ARTIFACTS,
                         MLFLOW_URI, MODEL_PATH, MODELS_DIR, N_TRIALS, PATIENCE, REGISTERED_MODEL, RESULTS_DIR,
                         SEED, TARGET)
+from src.mlflow_store import set_aside_foreign_store
 from src.model import Scaler, WinProbNet, predict_proba, set_seed
 
 torch.set_num_threads(max(1, torch.get_num_threads()))
@@ -157,6 +158,9 @@ def main():
     }
     print(json.dumps(split, indent=1))
 
+    backup = set_aside_foreign_store()   # paths inside mlflow.db only work in the folder that made it
+    if backup:
+        print(f"The MLflow store came from another folder. Moved it to {backup} and starting a new one.")
     mlflow.set_tracking_uri(MLFLOW_URI)
     if mlflow.get_experiment_by_name(EXPERIMENT) is None:
         mlflow.create_experiment(EXPERIMENT, artifact_location=MLFLOW_ARTIFACTS)

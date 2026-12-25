@@ -81,9 +81,12 @@ Everything is logged to a local SQLite store (`mlflow.db`, artifacts in `mlartif
 - the network registered as **`t20-win-probability`** in the Model Registry
 
 ```bash
+python -m src.mlflow_store    # checks that the registered model loads
 mlflow ui --backend-store-uri sqlite:///mlflow.db
 # open http://localhost:5000
 ```
+
+MLflow stores absolute paths, so the committed store only opens its artifacts in the folder where the model was trained. In a new clone the runs are visible but the model does not load; run `python -m src.train` once and it builds a store for your folder (the old one moves to `mlflow_backup/`).
 
 ## 7. Results on the 2026 season
 
@@ -129,6 +132,7 @@ The trained model, the processed data and the MLflow store are committed, so the
 src/config.py      paths, features, MLflow names
 src/data.py        Cricsheet JSON -> one row per chase delivery, plus par
 src/model.py       the network, scaler and helpers
+src/mlflow_store.py checks and resets the MLflow store
 src/train.py       Optuna study, MLflow tracking, final test, registry
 app/               Streamlit app (replay, scenario, results, method)
 models/            exported network and meta.json for the app
