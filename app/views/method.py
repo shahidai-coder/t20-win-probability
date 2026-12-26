@@ -33,7 +33,7 @@ def render():
         (f"{ds.get('usable_matches', meta['n_matches']):,}", "matches with a clean result over a full 20 overs"),
         (f"{ds.get('deliveries', 0):,}", "chase deliveries, one row each"),
         (f"{psl.get('matches', 0)}", f"PSL matches, {psl.get('first_year', '')} to {psl.get('last_year', '')}"),
-        (f"{ipl.get('matches', 0):,}", f"IPL matches added so the network has more to learn from"),
+        (f"{ipl.get('matches', 0):,}", "IPL matches added so the network has more to learn from"),
     ])
     skipped = ds.get("skipped", {})
     if skipped:

@@ -1,0 +1,6 @@
+# Real errors only: syntax problems, unused imports, undefined names.
+target-version = "py313"
+extend-exclude = ["notebooks"]
+
+[lint]
+select = ["E9", "F"]
