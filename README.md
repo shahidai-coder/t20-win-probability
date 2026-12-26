@@ -120,7 +120,7 @@ pip install -r requirements-train.txt
 
 python -m src.data                # parse Cricsheet zips into data/processed/
 python -m src.train               # Optuna + MLflow, about 5 minutes on a laptop CPU
-pytest                            # checks parsing, the split, par and the saved model
+pytest                            # checks parsing, the match filter, the split, par and the saved model
 streamlit run app/streamlit_app.py
 ```
 
@@ -138,7 +138,7 @@ app/               Streamlit app (replay, scenario, results, method)
 models/            exported network and meta.json for the app
 results/           test metrics, calibration, Optuna trials
 mlflow.db          MLflow tracking and registry store
-tests/             pytest
+tests/             test_pipeline.py (split, par, model), test_data_rules.py (match filter, run rate)
 ```
 
 Interface designed with the [unslop](https://github.com/heydamir/unslop) rules by Damir Sokolovsky (CC BY 4.0). Typefaces: Space Grotesk and JetBrains Mono (SIL OFL).
