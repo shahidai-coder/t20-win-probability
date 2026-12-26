@@ -8,7 +8,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.data import parse_match  # noqa: E402
+from src.data import current_rate, parse_match  # noqa: E402
 
 BALL = {"batter": "A", "bowler": "B", "non_striker": "C", "runs": {"batter": 1, "extras": 0, "total": 1}}
 MATCH = {
@@ -44,3 +44,17 @@ def test_super_over_is_not_a_chase(match):
 def test_shorter_format_is_dropped(match):
     match["info"]["overs"] = 10
     assert parse_match("m", "psl", match) == (None, None, "not a 20-over T20")
+
+
+def test_run_rate_starts_at_the_prior():
+    assert current_rate(0, 0) == pytest.approx(8.0)
+
+
+def test_one_early_boundary_does_not_swing_the_run_rate():
+    assert 8.0 < current_rate(4, 1) < 10.0      # the raw rate would be 24 an over
+
+
+def test_run_rate_approaches_the_real_rate():
+    early, late = current_rate(12, 6), current_rate(240, 120)
+    assert early < late < 12.0
+    assert late == pytest.approx(12.0, abs=0.5)
