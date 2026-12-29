@@ -1,18 +1,11 @@
-"""Tune, train, evaluate and register the win-probability network.
+"""Tune the network with Optuna, train the final one and log it all to MLflow.
 
-Run from the project root (after `python -m src.data`):   python -m src.train
-Then look at every experiment with:                       mlflow ui --backend-store-uri sqlite:///mlflow.db
+Run after src.data:  python -m src.train
+See the runs:        mlflow ui --backend-store-uri sqlite:///mlflow.db
 
-1. Split by SEASON: the latest season is the test set, the one before it is the
-   validation set, everything older is training. Deliveries of one match are near
-   copies of each other, so a random split by ball would leak the result.
-2. Optuna searches the architecture and the optimiser on train -> validation.
-   Each trial is a nested MLflow run with its parameters and per-epoch curves.
-   Weak trials are pruned early.
-3. The best configuration is refit on train + validation for its best number of
-   epochs, then scored ONCE on the test season, next to two baselines.
-4. The final network is logged to MLflow, registered in the Model Registry, and
-   exported to models/ for the Streamlit app.
+The split is by season (newest = test, one before = validation), since balls
+from the same match are too similar to split randomly. The best settings are
+trained again on train + validation and scored on the test season.
 """
 from __future__ import annotations
 
@@ -39,7 +32,7 @@ from src.model import Scaler, WinProbNet, predict_proba, set_seed
 torch.set_num_threads(max(1, torch.get_num_threads()))
 
 
-# ------------------------------------------------------------------ data
+# data
 def season_split(balls: pd.DataFrame):
     years = sorted(balls.year.unique())
     if len(years) < 3:
@@ -53,9 +46,9 @@ def arrays(df: pd.DataFrame, scaler: Scaler):
     return scaler.transform(df[FEATURES].to_numpy(np.float32)), df[TARGET].to_numpy(np.float32)
 
 
-# ------------------------------------------------------------------ metrics
+# metrics
 def ece(y, p, bins: int = 10) -> float:
-    """Expected calibration error: how far predicted chances sit from what really happened."""
+    """Expected calibration error."""
     edges = np.linspace(0, 1, bins + 1)
     idx = np.clip(np.digitize(p, edges) - 1, 0, bins - 1)
     return float(sum(abs(p[idx == b].mean() - y[idx == b].mean()) * (idx == b).mean()
@@ -76,14 +69,14 @@ def calibration_table(y, p, bins: int = 10) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-# ------------------------------------------------------------------ training
+# training
 def build(params: dict) -> WinProbNet:
     hidden = [params["width"]] * params["n_layers"]
     return WinProbNet(len(FEATURES), hidden, params["dropout"], params["activation"])
 
 
 def fit(params, Xtr, ytr, Xva=None, yva=None, epochs=MAX_EPOCHS, trial=None, log_curves=False):
-    """Mini-batch training with early stopping on validation log loss. Returns the model and its history."""
+    """Train with early stopping on the validation log loss."""
     set_seed(SEED)
     model = build(params)
     opt = torch.optim.AdamW(model.parameters(), lr=params["lr"], weight_decay=params["weight_decay"])
@@ -140,7 +133,7 @@ def suggest(trial: optuna.Trial) -> dict:
     }
 
 
-# ------------------------------------------------------------------ main
+# main
 def main():
     t0 = time.time()
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -196,7 +189,7 @@ def main():
         mlflow.log_params({f"best_{k}": v for k, v in best_params.items()})
         mlflow.log_metrics({"best_val_log_loss": best.value, "best_trial": best.number})
 
-        # ---------- final model: train + validation, fixed epochs, then the ONE test evaluation
+        # final model on train + validation, then the test season
         trval = pd.concat([train, val])
         scaler = Scaler().fit(trval[FEATURES].to_numpy(np.float32))
         Xtv, ytv = arrays(trval, scaler)
@@ -208,7 +201,7 @@ def main():
             test_scores = scores(yte, p_te)
             mlflow.log_metrics({f"test_{k}": v for k, v in test_scores.items()})
 
-            # baselines, fit on the same train + validation seasons
+            # baselines on the same data
             logit = LogisticRegression(max_iter=2000).fit(Xtv, ytv)
             p_lr = logit.predict_proba(Xte)[:, 1]
             p_const = np.full_like(yte, ytv.mean())
@@ -227,7 +220,7 @@ def main():
                                      for m in [(phase == ph).to_numpy()]])
             by_phase.to_csv(RESULTS_DIR / "by_phase.csv", index=False)
 
-            # sanity check: more runs needed, all else equal, should never raise the chance
+            # needing 10 more runs should never raise the chance
             grid = test.sample(min(3000, len(test)), random_state=SEED).copy()
             base = predict_proba(model, scaler.transform(grid[FEATURES].to_numpy(np.float32)))
             harder = grid.copy()

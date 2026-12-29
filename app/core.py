@@ -1,7 +1,6 @@
-"""Loading the trained network and everything the pages compute from it.
+"""Loads the network and does the calculations for the pages.
 
-The app reads the exported copy in models/ (the same network that is registered in
-MLflow), so it runs anywhere without an MLflow server.
+Uses the copy in models/, so the app does not need MLflow.
 """
 from __future__ import annotations
 
@@ -61,7 +60,7 @@ def matches_all() -> pd.DataFrame:
 
 @st.cache_data
 def league_data(league: str = "psl") -> tuple[pd.DataFrame, pd.DataFrame]:
-    """One league's matches (newest first) and their deliveries with the model's chance before every ball."""
+    """A league's matches, newest first, and the predicted chance before every ball."""
     matches = pd.read_parquet(MATCHES_PATH)
     balls = pd.read_parquet(BALLS_PATH)
     if not (matches.league == league).any():
@@ -77,14 +76,14 @@ def league_data(league: str = "psl") -> tuple[pd.DataFrame, pd.DataFrame]:
 
 @st.cache_data
 def latest_par() -> dict:
-    """Par the model uses for a new match today: the latest season's value for each league."""
+    """Latest par for each league."""
     m = pd.read_parquet(MATCHES_PATH)
     return {lg: float(g.sort_values("date").par.iloc[-1]) for lg, g in m.groupby("league")}
 
 
 def state_row(target: int, score: int, balls_bowled: int, wickets: int, runs_last_12: int, wkts_last_12: int,
               is_psl: int = 1, par: float = 180.0) -> dict:
-    """The same features the pipeline builds, for a hand-made match situation."""
+    """Build the model inputs for a situation typed in by the user."""
     runs_needed, balls_left, wickets_left = target - score, 120 - balls_bowled, 10 - wickets
     crr = current_rate(score, balls_bowled)
     rrr = min(runs_needed / (balls_left / 6), 36.0) if balls_left else 36.0

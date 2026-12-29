@@ -1,8 +1,6 @@
-"""League themes and team crests.
+"""Colours for each league and the team badges.
 
-The app re-themes with the league being watched: deep green under the PSL lights, deep blue and
-saffron for the IPL. Crests are original monogram badges in each side's colours, drawn as SVG so
-they stay sharp at any size. They are not the teams' official logos.
+The badges are our own SVG drawings, not the official logos.
 """
 from __future__ import annotations
 
@@ -17,7 +15,7 @@ CRESTS = Path(__file__).resolve().parent / "static" / "crests"
 
 THEMES = {
     "psl": {
-        # Floodlit teal: a deep teal night with electric lime for the chasing side.
+        # dark teal with lime for the chasing side
         "name": "PSL", "mode": "dark",
         "css": {
             "--paper": "#0F2329", "--card": "#15303A", "--tint": "#1C3B46", "--raised": "#234652", "--inset": "#0B1C21",
@@ -45,7 +43,7 @@ THEMES = {
     },
 }
 
-# (initials, colour) for every side in the data. Colours follow each team's kit; crests are our own design.
+# team -> initials and kit colour
 TEAMS = {
     # PSL
     "Islamabad United": ("IU", "#E4002B"), "Peshawar Zalmi": ("PZ", "#FFC20E"),
@@ -72,7 +70,7 @@ def current() -> dict:
     return THEMES[league()]
 
 
-# Streamlit draws its own widgets from config.toml (dark). In the light theme these rules repaint them.
+# config.toml is dark, so the light theme has to repaint the widgets
 LIGHT_WIDGETS = """
 .stApp { color-scheme: light; }
 [data-testid="stHeader"] nav a p, [data-testid="stHeader"] nav a span, [data-testid="stTopNavLinkContainer"] p,
@@ -134,7 +132,7 @@ def _light(hex_color: str) -> bool:
 
 
 def _shade(hex_color: str, f: float) -> str:
-    """f < 0 darkens, f > 0 lightens."""
+    """Darken if f < 0, lighten if f > 0."""
     if not hex_color.startswith("#"):
         return hex_color
     r, g, b = (int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
@@ -149,21 +147,21 @@ def slug(name: str) -> str:
 
 @lru_cache(maxsize=None)
 def _image_for(name: str) -> str | None:
-    """A logo image you added yourself in app/static/crests/<team-slug>.png|svg|webp, if there is one."""
+    """Your own logo from app/static/crests/<team-slug>, if there is one."""
     for ext in ("svg", "png", "webp"):
         if (CRESTS / f"{slug(name)}.{ext}").exists():
             return f"/app/static/crests/{slug(name)}.{ext}"
     return None
 
 
-# Badge outlines in a 40x40 box. Each team gets one by a stable hash, so the set feels like a league of clubs.
+# badge shapes in a 40x40 box, picked by a hash of the team name
 _SHAPES = {
     "shield": "M20 2.5 34.5 7.5v12c0 9-6.2 15.4-14.5 18.5C11.7 34.9 5.5 28.5 5.5 19.5v-12Z",
     "roundel": "M20 3a17 17 0 1 0 0.01 0Z",
     "hex": "M20 2.5 35 11v18L20 37.5 5 29V11Z",
     "pennant": "M6 4h28v20c0 6-6.5 10.5-14 13.5C12.5 34.5 6 30 6 24Z",
 }
-# Patterns drawn inside the badge, in the team's colour and a deeper shade of it.
+# patterns inside the badge
 _PATTERNS = {
     "split": '<path d="M0 0h20v40H0Z" fill="{dark}"/>',
     "diagonal": '<path d="M0 26 40 6v34H0Z" fill="{dark}"/>',
@@ -174,8 +172,7 @@ _PATTERNS = {
 
 
 def crest(name: str, size: int = 40) -> str:
-    """The team's image from app/static/crests if you added one, otherwise an original club-style badge:
-    a shape and a pattern in the team's kit colour, a soft sheen and its initials. Not the official logo."""
+    """Team image if one was added, otherwise a drawn badge with the initials."""
     img = _image_for(name)
     if img:
         return (f'<img class="crest" src="{img}" width="{size}" height="{size}" alt="{html.escape(name)}" '
@@ -204,7 +201,7 @@ def crest(name: str, size: int = 40) -> str:
 
 
 def league_switch(where: str):
-    """A PSL / IPL switch. The choice lives in a plain session key, so it survives moving between pages."""
+    """PSL / IPL switch. Kept in session state so it stays when changing page."""
     key = f"lg_{where}"
 
     def _set():
@@ -217,7 +214,7 @@ def league_switch(where: str):
 
 
 def apply_query_params():
-    """Links on the match cards reload the page with ?league=&season=&match= ; read them once per visit."""
+    """Read the match from the URL, once per visit."""
     qp = st.query_params
     if st.session_state.get("_qp_done"):
         return

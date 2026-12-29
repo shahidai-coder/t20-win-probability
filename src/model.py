@@ -1,4 +1,4 @@
-"""The network and the small helpers the training script and the app share."""
+"""The network, the scaler and a few helpers."""
 from __future__ import annotations
 
 import numpy as np
@@ -7,7 +7,7 @@ from torch import nn
 
 
 class WinProbNet(nn.Module):
-    """A plain MLP: scaled match state in, one logit out (the chasing team's chance of winning)."""
+    """Simple MLP. Returns one logit for the chasing team winning."""
 
     def __init__(self, n_in: int, hidden: list[int], dropout: float = 0.0, activation: str = "relu"):
         super().__init__()
@@ -24,7 +24,7 @@ class WinProbNet(nn.Module):
 
 
 class Scaler:
-    """Standardises inputs with statistics from the training seasons only."""
+    """Standard scaler that can be saved to JSON."""
 
     def __init__(self, mean=None, std=None):
         self.mean, self.std = mean, std

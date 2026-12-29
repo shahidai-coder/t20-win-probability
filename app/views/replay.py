@@ -24,7 +24,7 @@ def _what(b) -> str:
 
 
 def _picker(ms: pd.DataFrame, league: str, year: int, selected: str):
-    """Every match of the season as a card with both crests. A card is a link, so it can be shared."""
+    """Season matches as clickable cards."""
     cards = []
     for r in ms.itertuples():
         href = "?" + urlencode({"league": league, "season": year, "match": r.match_id})

@@ -1,4 +1,4 @@
-"""Small HTML building blocks and the stylesheet."""
+"""HTML snippets and the stylesheet."""
 from __future__ import annotations
 
 import html
@@ -31,7 +31,7 @@ def section(title: str, sub: str = ""):
 
 
 def ov(over_ball: str, on: bool = False) -> str:
-    """The signature: an over.ball stamp, e.g. 17.3"""
+    """Over and ball, like 17.3."""
     return f'<span class="ov{" on" if on else ""}">{_e(over_ball)}</span>'
 
 

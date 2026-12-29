@@ -1,4 +1,4 @@
-"""Plotly charts, coloured by the league theme: accent = chasing side, slate = defending side, ball colour = wickets."""
+"""Plotly charts in the colours of the selected league."""
 from __future__ import annotations
 
 import numpy as np
@@ -14,7 +14,7 @@ _KEYS = ["INK", "INK_SOFT", "MUTED", "RULE", "GRID", "SURFACE", "ACCENT", "ACCEN
 
 
 def _pal():
-    """Colours of the league being watched."""
+    """Colours of the selected league."""
     c = theme.current()["chart"]
     return [c[k] for k in _KEYS]
 
@@ -34,7 +34,7 @@ def _base(fig: go.Figure, height: int, title: str = "", top: int = 24) -> go.Fig
 
 
 def worm(b: pd.DataFrame, selected: int, chaser_won: int, chaser: str, defender: str) -> go.Figure:
-    """Tug of war: the chasing side's colour above 50% while it leads, slate below while the defending side does."""
+    """Win chance over the chase: accent above 50%, slate below."""
     INK, INK_SOFT, MUTED, RULE, GRID, SURFACE, ACCENT, ACCENT_FILL, NEUTRAL, NEUTRAL_SOFT, SLATE_FILL, BALL = _pal()
     x = list(b.ball_idx) + [len(b)]
     y = np.array(list(b.p * 100) + [100.0 * chaser_won])
@@ -69,7 +69,7 @@ def worm(b: pd.DataFrame, selected: int, chaser_won: int, chaser: str, defender:
 
 
 def manhattan(b: pd.DataFrame, selected_over: int | None) -> go.Figure:
-    """Cricket's own chart: runs in each over of the chase, with wickets as red dots on top."""
+    """Runs per over, with red dots for wickets."""
     INK, INK_SOFT, MUTED, RULE, GRID, SURFACE, ACCENT, ACCENT_FILL, NEUTRAL, NEUTRAL_SOFT, SLATE_FILL, BALL = _pal()
     ov = b.over_ball.str.split(".").str[0].astype(int)
     per = b.groupby(ov).agg(runs=("ball_runs", "sum"), wkts=("wicket", "sum")).reindex(range(ov.max() + 1), fill_value=0)
@@ -90,7 +90,7 @@ def manhattan(b: pd.DataFrame, selected_over: int | None) -> go.Figure:
 
 
 def scenario(curves: dict[int, tuple[np.ndarray, np.ndarray]], current_wl: int, current_rn: int, current_p: float):
-    """Chance against runs needed, one line per wickets-in-hand; the current one carries the accent."""
+    """Chance against runs needed, one line for each number of wickets left."""
     INK, INK_SOFT, MUTED, RULE, GRID, SURFACE, ACCENT, ACCENT_FILL, NEUTRAL, NEUTRAL_SOFT, SLATE_FILL, BALL = _pal()
     fig = go.Figure()
     for wl, (rn, p) in sorted(curves.items()):

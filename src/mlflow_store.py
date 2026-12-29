@@ -1,9 +1,9 @@
-"""Keep the MLflow store tied to the folder this project really sits in.
+"""Check that the MLflow store belongs to this folder.
 
-MLflow saves absolute artifact paths in mlflow.db. If the project is moved, or cloned on
-another computer, those paths point nowhere and the logged model cannot be loaded.
+mlflow.db saves full paths, so after moving or cloning the project the logged
+model will not load.
 
-Check the store with:   python -m src.mlflow_store
+Check with:  python -m src.mlflow_store
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def _same_path(a: str, b: str) -> bool:
 
 
 def stored_location(root: Path = ROOT) -> str | None:
-    """Artifact folder recorded in mlflow.db, or None if there is no store yet."""
+    """Artifact folder saved in mlflow.db, None if there is no store."""
     db = root / "mlflow.db"
     if not db.exists():
         return None
@@ -42,7 +42,7 @@ def belongs_here(root: Path = ROOT, artifacts: str = MLFLOW_ARTIFACTS) -> bool:
 
 
 def set_aside_foreign_store(root: Path = ROOT, artifacts: str = MLFLOW_ARTIFACTS) -> Path | None:
-    """Move a store made in another folder to mlflow_backup/, so training starts a clean one here."""
+    """Move a store from another folder into mlflow_backup/."""
     if belongs_here(root, artifacts):
         return None
     backup = root / "mlflow_backup" / datetime.now().strftime("%Y%m%d-%H%M%S-%f")

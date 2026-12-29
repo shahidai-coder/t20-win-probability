@@ -1,4 +1,4 @@
-"""Paths and constants shared by the pipeline, the training script and the app."""
+"""Paths and settings."""
 import os
 from pathlib import Path
 
@@ -15,7 +15,7 @@ MATCHES_PATH = PROCESSED_DIR / "matches.parquet"     # one row per usable match
 MODEL_PATH = MODELS_DIR / "winprob.pt"               # state_dict of the final network (the app loads this)
 META_PATH = MODELS_DIR / "meta.json"                 # architecture, scaler, split and metrics
 
-# MLflow: a local SQLite store, so the Model Registry works without a server.
+# SQLite, because the model registry needs a database
 MLFLOW_URI = f"sqlite:///{(ROOT / 'mlflow.db').as_posix()}"
 MLFLOW_ARTIFACTS = (ROOT / "mlartifacts").as_uri()
 EXPERIMENT = "t20-win-probability"
@@ -28,7 +28,7 @@ PATIENCE = 5
 
 LEAGUES = {"psl": "Pakistan Super League", "ipl": "Indian Premier League"}
 
-# Inputs the network sees. Everything is known before the ball is bowled.
+# model inputs, all known before the ball is bowled
 NUMERIC_FEATURES = [
     "runs_needed", "balls_left", "wickets_left", "target",
     "crr", "rrr", "rr_gap", "runs_needed_per_wicket",

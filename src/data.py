@@ -1,14 +1,12 @@
-"""Turn Cricsheet ball-by-ball JSON into one row per delivery of every usable chase.
+"""Build one row per ball for every chase in the Cricsheet files.
 
 Run from the project root:  python -m src.data
 
-Input : data/raw/psl_json.zip and data/raw/ipl_json.zip from https://cricsheet.org/downloads/
-Output: data/processed/chase_balls.parquet and data/processed/matches.parquet
+Reads data/raw/psl_json.zip and ipl_json.zip (from cricsheet.org/downloads) and
+writes chase_balls.parquet and matches.parquet to data/processed/.
 
-Every feature describes the state of the chase BEFORE the delivery is bowled, so the
-model never sees the ball it is predicting. A match is kept only when the result is a
-plain win over a full 20 overs: no-results, ties, super overs and rain-reduced (DLS)
-games are dropped, because their target or their label means something different.
+Each row is the state before the ball. Ties, no results and rain-reduced games
+are left out because the target or the winner means something else there.
 """
 from __future__ import annotations
 
@@ -26,11 +24,9 @@ PRIOR_RATE, PRIOR_OVERS = 8.0, 2.0
 
 
 def current_rate(score: float, legal_balls: int) -> float:
-    """Run rate so far, smoothed toward 8 an over with two overs of pretend history.
+    """Current run rate, pulled toward 8 an over early on.
 
-    A raw rate is wild at the start: a four off the first ball is 24 an over. Shrinking it
-    means one big hit early cannot swing the chance on its own, while after a few overs the
-    real rate dominates.
+    Without this a four off the first ball would count as 24 an over.
     """
     return (score + PRIOR_RATE * PRIOR_OVERS) / (legal_balls / 6 + PRIOR_OVERS)
 
@@ -144,11 +140,10 @@ def load(raw_dir=RAW_DIR):
 
 
 def add_par(matches: pd.DataFrame, balls: pd.DataFrame, fallback: float = 160.0):
-    """Par for a season = the average first-innings total of the PREVIOUS season in the same league.
+    """Average first-innings total of the season before, per league.
 
-    T20 scoring has climbed fast (a 190 target was huge in 2015 and roughly par by 2024), so the
-    same target means different things in different years. Using only the previous season keeps
-    it leak-free: nothing from the season being predicted goes in.
+    Scores have gone up a lot, so 190 today is not the 190 of 2015. Using the
+    season before means nothing leaks from the season we predict.
     """
     season_avg = matches.groupby(["league", "year"]).first_innings.mean()
     par = {}
